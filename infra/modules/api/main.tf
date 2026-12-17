@@ -111,16 +111,15 @@ resource "aws_lambda_function" "create_upload_url" {
 }
 
 resource "aws_lambda_function" "document_processor" {
-  function_name                  = "${var.name_prefix}-document-processor"
-  role                           = aws_iam_role.worker_lambda.arn
-  handler                        = "lambda_handlers.process_document_sqs_handler"
-  runtime                        = "python3.13"
-  architectures                  = ["arm64"]
-  filename                       = var.lambda_package_path
-  source_code_hash               = fileexists(var.lambda_package_path) ? filebase64sha256(var.lambda_package_path) : null
-  timeout                        = 120
-  memory_size                    = 512
-  reserved_concurrent_executions = 5
+  function_name    = "${var.name_prefix}-document-processor"
+  role             = aws_iam_role.worker_lambda.arn
+  handler          = "lambda_handlers.process_document_sqs_handler"
+  runtime          = "python3.13"
+  architectures    = ["arm64"]
+  filename         = var.lambda_package_path
+  source_code_hash = fileexists(var.lambda_package_path) ? filebase64sha256(var.lambda_package_path) : null
+  timeout          = 120
+  memory_size      = 512
 
   environment {
     variables = {
@@ -134,6 +133,10 @@ resource "aws_lambda_event_source_mapping" "document_processor_sqs" {
   event_source_arn = var.processing_queue_arn
   function_name    = aws_lambda_function.document_processor.arn
   batch_size       = 1
+
+  scaling_config {
+    maximum_concurrency = 5
+  }
 }
 
 resource "aws_apigatewayv2_api" "http" {
