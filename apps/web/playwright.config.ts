@@ -22,7 +22,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'pnpm exec serve -s out -l 3000 --no-clipboard',
+    command: 'pnpm exec serve out -l 3000 --no-clipboard',
     url: 'http://127.0.0.1:3000',
     reuseExistingServer: !process.env.CI,
     timeout: 30 * 1000,
