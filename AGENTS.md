@@ -452,6 +452,7 @@ Follow this exact order of execution:
 4. **No Un-tested Code**: Never complete a feature or bug fix without adding or updating corresponding unit/integration tests.
 5. **No TODOs / Mock Placeholders**: Never commit incomplete code with `// TODO: implement later` or placeholder responses.
 6. **Spec First**: Always inspect `/openspec` before creating new modules or changing schemas. Keep specs synchronized with code.
+7. **No Hardcoded Secrets or Workflow Fallbacks**: Never commit API keys, tokens, or `|| '...'` fallback values on `secrets.*` / `vars.*` in `.github/workflows/*.yml` (except `vars.AWS_REGION`).
 
 ---
 

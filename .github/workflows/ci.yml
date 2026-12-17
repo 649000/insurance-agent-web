@@ -152,6 +152,9 @@ jobs:
           uv run ruff check .
           uv run bandit -r src lambda_handlers.py -ll
 
+      - name: Check for Hardcoded Secrets & Workflow Fallbacks
+        run: ./scripts/check-secrets.sh
+
       - name: Semgrep Security Scan
         uses: semgrep/semgrep-action@v1
         with:
