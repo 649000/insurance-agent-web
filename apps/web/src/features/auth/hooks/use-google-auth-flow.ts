@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import type { AuthCredential } from 'firebase/auth';
+import type { AuthCredential, MultiFactorResolver } from 'firebase/auth';
 import {
   AuthServiceError,
   signInWithGooglePopup,
@@ -18,6 +18,8 @@ export function useGoogleAuthFlow(onAuthenticated: () => void) {
   const [collision, setCollision] = React.useState<PendingCollision | null>(
     null,
   );
+  const [mfaResolver, setMfaResolver] =
+    React.useState<MultiFactorResolver | null>(null);
 
   const startGoogleSignIn = React.useCallback(async () => {
     setGoogleLoading(true);
@@ -31,6 +33,8 @@ export function useGoogleAuthFlow(onAuthenticated: () => void) {
           email: result.email,
           pendingCredential: result.pendingCredential,
         });
+      } else if (result.status === 'mfa-required') {
+        setMfaResolver(result.resolver);
       }
     } catch (error) {
       setGoogleError(
@@ -48,11 +52,18 @@ export function useGoogleAuthFlow(onAuthenticated: () => void) {
     setGoogleError(null);
   }, []);
 
+  const clearMfaResolver = React.useCallback(() => {
+    setMfaResolver(null);
+    setGoogleError(null);
+  }, []);
+
   return {
     googleLoading,
     googleError,
     collision,
+    mfaResolver,
     startGoogleSignIn,
     clearCollision,
+    clearMfaResolver,
   };
 }

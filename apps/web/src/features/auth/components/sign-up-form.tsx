@@ -18,6 +18,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AccountCollisionForm } from '@/features/auth/components/account-collision-form';
 import { GoogleSignInButton } from '@/features/auth/components/google-sign-in-button';
+import { MfaChallengeForm } from '@/features/auth/components/mfa-challenge-form';
 import { useGoogleAuthFlow } from '@/features/auth/hooks/use-google-auth-flow';
 import {
   AuthServiceError,
@@ -43,8 +44,10 @@ export function SignUpForm() {
     googleLoading,
     googleError,
     collision,
+    mfaResolver,
     startGoogleSignIn,
     clearCollision,
+    clearMfaResolver,
   } = useGoogleAuthFlow(navigateHome);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -95,7 +98,13 @@ export function SignUpForm() {
       </CardHeader>
 
       <CardContent className="space-y-4">
-        {collision ? (
+        {mfaResolver ? (
+          <MfaChallengeForm
+            resolver={mfaResolver}
+            onSuccess={navigateHome}
+            onCancel={clearMfaResolver}
+          />
+        ) : collision ? (
           <AccountCollisionForm
             email={collision.email}
             pendingCredential={collision.pendingCredential}

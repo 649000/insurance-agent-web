@@ -1,13 +1,27 @@
 import type { Metadata, Viewport } from 'next';
-import Link from 'next/link';
-import { AuthHeaderControls } from '@/features/auth/components/auth-header-controls';
+import localFont from 'next/font/local';
+import { AppShell } from '@/components/app-shell';
 import { AuthProvider } from '@/features/auth/hooks/auth-context';
 import './globals.css';
 
+const inter = localFont({
+  src: './fonts/inter-var.woff2',
+  weight: '400 700',
+  variable: '--font-inter',
+  display: 'swap',
+});
+
+const jetbrainsMono = localFont({
+  src: './fonts/jetbrains-mono-var.woff2',
+  weight: '400 500',
+  variable: '--font-jetbrains-mono',
+  display: 'swap',
+});
+
 export const metadata: Metadata = {
-  title: 'Insurance Portfolio Tracker SG',
+  title: 'Artificial Insurance Agent',
   description:
-    'Manage, aggregate, and identify gaps in Singapore insurance coverage for your family.',
+    'Know what you are covered for. A calm, cited insurance policy digest for individuals and families in Singapore.',
 };
 
 export const viewport: Viewport = {
@@ -23,33 +37,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased">
+    <html
+      lang="en"
+      className={`${inter.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="min-h-screen bg-surface text-text antialiased">
         <AuthProvider>
-          <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-            <div className="container mx-auto flex min-h-14 flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-8 max-w-5xl">
-              <div className="flex items-center space-x-2">
-                <Link
-                  href="/"
-                  className="font-bold text-lg tracking-tight text-primary"
-                >
-                  KiteCover SG
-                </Link>
-                <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
-                  Singapore
-                </span>
-              </div>
-              <nav className="flex flex-wrap items-center gap-3 text-sm font-medium">
-                <span className="hidden sm:inline text-xs text-muted-foreground">
-                  PDPA Compliant (No NRIC)
-                </span>
-                <AuthHeaderControls />
-              </nav>
-            </div>
-          </header>
-          <main className="container mx-auto px-4 py-6 sm:px-8 max-w-5xl">
-            {children}
-          </main>
+          <AppShell>{children}</AppShell>
         </AuthProvider>
       </body>
     </html>

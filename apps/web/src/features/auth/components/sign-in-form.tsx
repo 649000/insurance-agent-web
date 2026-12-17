@@ -3,6 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import type { MultiFactorResolver } from 'firebase/auth';
 import { signInSchema } from '@insurance-agent/shared';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -18,6 +19,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AccountCollisionForm } from '@/features/auth/components/account-collision-form';
 import { GoogleSignInButton } from '@/features/auth/components/google-sign-in-button';
+import { MfaChallengeForm } from '@/features/auth/components/mfa-challenge-form';
 import { useGoogleAuthFlow } from '@/features/auth/hooks/use-google-auth-flow';
 import {
   AuthServiceError,
@@ -34,6 +36,8 @@ export function SignInForm() {
   }>({});
   const [formError, setFormError] = React.useState<string | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
+  const [emailMfaResolver, setEmailMfaResolver] =
+    React.useState<MultiFactorResolver | null>(null);
 
   const navigateHome = React.useCallback(() => {
     router.push('/');
@@ -43,9 +47,13 @@ export function SignInForm() {
     googleLoading,
     googleError,
     collision,
+    mfaResolver: googleMfaResolver,
     startGoogleSignIn,
     clearCollision,
+    clearMfaResolver,
   } = useGoogleAuthFlow(navigateHome);
+
+  const activeMfaResolver = emailMfaResolver ?? googleMfaResolver;
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -70,7 +78,14 @@ export function SignInForm() {
 
     setSubmitting(true);
     try {
-      await signInWithEmail(parsed.data.email, parsed.data.password);
+      const result = await signInWithEmail(
+        parsed.data.email,
+        parsed.data.password,
+      );
+      if (result?.status === 'mfa-required') {
+        setEmailMfaResolver(result.resolver);
+        return;
+      }
       navigateHome();
     } catch (error) {
       setFormError(
@@ -95,7 +110,16 @@ export function SignInForm() {
       </CardHeader>
 
       <CardContent className="space-y-4">
-        {collision ? (
+        {activeMfaResolver ? (
+          <MfaChallengeForm
+            resolver={activeMfaResolver}
+            onSuccess={navigateHome}
+            onCancel={() => {
+              setEmailMfaResolver(null);
+              clearMfaResolver();
+            }}
+          />
+        ) : collision ? (
           <AccountCollisionForm
             email={collision.email}
             pendingCredential={collision.pendingCredential}
@@ -184,7 +208,7 @@ export function SignInForm() {
         )}
       </CardContent>
 
-      {!collision && (
+      {!collision && !activeMfaResolver && (
         <CardFooter className="justify-center border-t pt-4">
           <p className="text-sm text-muted-foreground">
             Don&apos;t have an account?{' '}

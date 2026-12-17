@@ -3,25 +3,53 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-  --color-destructive: hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
-  --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* OpenDesign semantic tokens */
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  /* Coverage status pairs */
+  --color-covered-text: var(--covered-text);
+  --color-covered-bg: var(--covered-bg);
+  --color-covered-edge: var(--covered-edge);
+  --color-not-covered-text: var(--not-covered-text);
+  --color-not-covered-bg: var(--not-covered-bg);
+  --color-not-covered-edge: var(--not-covered-edge);
+  --color-caution-text: var(--caution-text);
+  --color-caution-bg: var(--caution-bg);
+  --color-caution-edge: var(--caution-edge);
+  --color-info-text: var(--info-text);
+  --color-info-bg: var(--info-bg);
+  --color-info-edge: var(--info-edge);
+
+  /* shadcn/ui compatibility tokens */
+  --color-input: var(--border-strong);
+  --color-ring: var(--primary);
+  --color-background: var(--surface);
+  --color-foreground: var(--text);
+  --color-primary-foreground: var(--on-primary);
+  --color-secondary: var(--surface-raised);
+  --color-secondary-foreground: var(--text);
+  --color-destructive: var(--not-covered-edge);
+  --color-destructive-foreground: var(--on-primary);
+  --color-muted: var(--primary-subtle);
+  --color-muted-foreground: var(--text-muted);
+  --color-accent: var(--primary-subtle);
+  --color-accent-foreground: var(--text);
+  --color-popover: var(--surface-raised);
+  --color-popover-foreground: var(--text);
+  --color-card: var(--surface-raised);
+  --color-card-foreground: var(--text);
 
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
@@ -29,56 +57,87 @@
 }
 
 :root {
-  --background: 0 0% 100%;
-  --foreground: 222.2 84% 4.9%;
-  --card: 0 0% 100%;
-  --card-foreground: 222.2 84% 4.9%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 222.2 84% 4.9%;
-  --primary: 221.2 83.2% 53.3%;
-  --primary-foreground: 210 40% 98%;
-  --secondary: 210 40% 96.1%;
-  --secondary-foreground: 222.2 47.4% 11.2%;
-  --muted: 210 40% 96.1%;
-  --muted-foreground: 215.4 16.3% 46.9%;
-  --accent: 210 40% 96.1%;
-  --accent-foreground: 222.2 47.4% 11.2%;
-  --destructive: 0 84.2% 60.2%;
-  --destructive-foreground: 210 40% 98%;
-  --border: 214.3 31.8% 91.4%;
-  --input: 214.3 31.8% 91.4%;
-  --ring: 221.2 83.2% 53.3%;
+  --surface: #FAFAF7;
+  --surface-raised: #FFFFFF;
+  --text: #16212B;
+  --text-muted: #4A5560;
+  --primary: #0F5C63;
+  --on-primary: #FFFFFF;
+  --primary-hover: #0B474D;
+  --primary-subtle: #E3F1F2;
+  --border: #DDE2E6;
+  --border-strong: #8A949E;
+
+  --covered-text: #14573A;
+  --covered-bg: #E7F4EC;
+  --covered-edge: #1E7A4C;
+
+  --not-covered-text: #8F1A10;
+  --not-covered-bg: #FDECEA;
+  --not-covered-edge: #B42318;
+
+  --caution-text: #8A3705;
+  --caution-bg: #FFF1E3;
+  --caution-edge: #B54708;
+
+  --info-text: #174A85;
+  --info-bg: #E8F0FA;
+  --info-edge: #1D5FA8;
+
   --radius: 0.5rem;
 }
 
 .dark {
-  --background: 222.2 84% 4.9%;
-  --foreground: 210 40% 98%;
-  --card: 222.2 84% 4.9%;
-  --card-foreground: 210 40% 98%;
-  --popover: 222.2 84% 4.9%;
-  --popover-foreground: 210 40% 98%;
-  --primary: 217.2 91.2% 59.8%;
-  --primary-foreground: 222.2 47.4% 11.2%;
-  --secondary: 217.2 32.6% 17.5%;
-  --secondary-foreground: 210 40% 98%;
-  --muted: 217.2 32.6% 17.5%;
-  --muted-foreground: 215 20.2% 65.1%;
-  --accent: 217.2 32.6% 17.5%;
-  --accent-foreground: 210 40% 98%;
-  --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 210 40% 98%;
-  --border: 217.2 32.6% 17.5%;
-  --input: 217.2 32.6% 17.5%;
-  --ring: 224.3 76.3% 48%;
+  --surface: #11181F;
+  --surface-raised: #1A232C;
+  --text: #F2F5F7;
+  --text-muted: #A9B4BE;
+  --primary: #5CC2CB;
+  --on-primary: #08242A;
+  --primary-hover: #4AB0B9;
+  --primary-subtle: #143339;
+  --border: #2A3540;
+  --border-strong: #6B7783;
+
+  --covered-text: #5CCB92;
+  --covered-bg: transparent;
+  --covered-edge: #5CCB92;
+
+  --not-covered-text: #FF8A80;
+  --not-covered-bg: transparent;
+  --not-covered-edge: #FF8A80;
+
+  --caution-text: #F5A65B;
+  --caution-bg: transparent;
+  --caution-edge: #F5A65B;
+
+  --info-text: #7FB3F0;
+  --info-bg: transparent;
+  --info-edge: #7FB3F0;
 }
 
 * {
-  border-color: hsl(var(--border));
+  border-color: var(--border);
 }
 
+html,
 body {
-  background-color: hsl(var(--background));
-  color: hsl(var(--foreground));
+  background-color: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

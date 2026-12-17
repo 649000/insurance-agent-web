@@ -3,16 +3,22 @@ import { describe, it, expect } from 'vitest';
 import HomePage from '../src/app/page';
 
 describe('HomePage', () => {
-  it('renders portfolio heading and Singapore insurance context', () => {
+  it('renders portfolio heading, Ask Bar, and Singapore insurance context', () => {
     render(<HomePage />);
     expect(screen.getByText('Family Insurance Portfolio')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Ask about your coverage')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /I need to make a claim/i })).toBeInTheDocument();
     expect(screen.getByText('Alice Tan')).toBeInTheDocument();
     expect(screen.getByText('Lucas Tan')).toBeInTheDocument();
   });
 
-  it('displays active policy cards', () => {
+  it('displays active policy cards with exclusions and privacy indicator', () => {
     render(<HomePage />);
     expect(screen.getByText('AIA Guaranteed Protect Plus III')).toBeInTheDocument();
     expect(screen.getByText('GREAT SupremeHealth STANDARD & Rider')).toBeInTheDocument();
+    expect(screen.getByText(/Pre-existing conditions not declared/)).toBeVisible();
+    expect(
+      screen.getByText(/Your documents are encrypted and only visible to you/),
+    ).toBeInTheDocument();
   });
 });

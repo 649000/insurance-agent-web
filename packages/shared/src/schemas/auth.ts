@@ -40,3 +40,38 @@ export const accountLinkSchema = z.object({
 });
 
 export type AccountLinkInput = z.infer<typeof accountLinkSchema>;
+
+export const reauthenticatePasswordSchema = z.object({
+  password: z.string().min(1, 'Please enter your current password'),
+});
+
+export type ReauthenticatePasswordInput = z.infer<
+  typeof reauthenticatePasswordSchema
+>;
+
+export const passwordUpdateSchema = z
+  .object({
+    newPassword: passwordSchema,
+    confirmPassword: z.string().min(1, 'Please confirm your new password'),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  });
+
+export type PasswordUpdateInput = z.infer<typeof passwordUpdateSchema>;
+
+export const changeEmailSchema = z.object({
+  newEmail: emailSchema,
+});
+
+export type ChangeEmailInput = z.infer<typeof changeEmailSchema>;
+
+export const totpCodeSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, 'Please enter a valid 6-digit authenticator code'),
+});
+
+export type TotpCodeInput = z.infer<typeof totpCodeSchema>;

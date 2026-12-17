@@ -3,17 +3,19 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const alertVariants = cva(
-  'relative w-full rounded-lg border p-4 text-sm [&>svg~*]:pl-7 [&>svg+div]:translate-y-[-3px] [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-4 [&>svg]:text-foreground',
+  'relative w-full rounded-lg border p-4 text-sm [&>svg~*]:pl-7 [&>svg+div]:translate-y-[-3px] [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-4',
   {
     variants: {
       variant: {
-        default: 'bg-background text-foreground',
+        default: 'border-border-strong bg-surface-raised text-text [&>svg]:text-text',
         destructive:
-          'border-destructive/50 text-destructive dark:border-destructive [&>svg]:text-destructive bg-destructive/5',
+          'border-not-covered-edge bg-not-covered-bg text-not-covered-text [&>svg]:text-not-covered-edge',
         success:
-          'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 [&>svg]:text-emerald-600',
+          'border-covered-edge bg-covered-bg text-covered-text [&>svg]:text-covered-edge',
         warning:
-          'border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-300 [&>svg]:text-amber-600',
+          'border-caution-edge bg-caution-bg text-caution-text [&>svg]:text-caution-edge',
+        info:
+          'border-info-edge bg-info-bg text-info-text [&>svg]:text-info-edge',
       },
     },
     defaultVariants: {
@@ -41,7 +43,7 @@ const AlertTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <h5
     ref={ref}
-    className={cn('mb-1 font-medium leading-none tracking-tight', className)}
+    className={cn('mb-1 font-semibold leading-none tracking-tight', className)}
     {...props}
   />
 ));
