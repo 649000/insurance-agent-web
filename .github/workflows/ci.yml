@@ -87,6 +87,30 @@ jobs:
         run: supabase db lint --level error
 
   # ============================================================================
+  # 2b. Terraform Format & Validation (Offline)
+  # ============================================================================
+  terraform-validate:
+    name: Terraform Format & Validate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.14.7
+
+      - name: Check Terraform Formatting
+        run: terraform fmt -check -recursive infra/
+
+      - name: Validate Terraform Configuration
+        run: |
+          terraform -chdir=infra init -backend=false
+          terraform -chdir=infra validate
+
+  # ============================================================================
   # 3. Static Application Security Testing (SAST)
   # ============================================================================
   sast:
@@ -126,7 +150,7 @@ jobs:
           uv venv
           uv pip install ruff bandit pip-audit
           uv run ruff check .
-          uv run bandit -r src main.py -ll
+          uv run bandit -r src lambda_handlers.py -ll
 
       - name: Semgrep Security Scan
         uses: semgrep/semgrep-action@v1

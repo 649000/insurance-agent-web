@@ -1,0 +1,116 @@
+name: Deploy Production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  # ============================================================================
+  # 1. Supabase Database Migration Push (Production - Approval Gated)
+  # ============================================================================
+  deploy-database:
+    name: Apply Supabase Migrations (Prod)
+    runs-on: ubuntu-latest
+    environment: prod
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Link and Push Migrations to Supabase Prod
+        run: |
+          supabase link --project-ref "${{ vars.SUPABASE_PROJECT_REF }}"
+          supabase db push --remote --password "$SUPABASE_DB_PASSWORD"
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+
+  # ============================================================================
+  # 2. Deploy AWS Serverless Infra, Lambda & Static Web Hosting (Prod)
+  # ============================================================================
+  deploy-aws:
+    name: Deploy AWS Serverless & Web (Prod)
+    runs-on: ubuntu-latest
+    needs: deploy-database
+    environment: prod
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'ap-southeast-1' }}
+
+      - name: Set up uv & Python
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: '3.13'
+
+      - name: Build Python Lambda Package
+        run: ./services/functions/scripts/build_lambda.sh
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.14.7
+          terraform_wrapper: false
+
+      - name: Terraform Init & Apply (Prod)
+        id: tf
+        run: |
+          terraform -chdir=infra init -backend-config=envs/prod.tfbackend
+          terraform -chdir=infra apply -auto-approve -var-file=envs/prod.tfvars
+          echo "api_endpoint=$(terraform -chdir=infra output -raw api_endpoint)" >> "$GITHUB_OUTPUT"
+          echo "hosting_bucket=$(terraform -chdir=infra output -raw hosting_bucket_name)" >> "$GITHUB_OUTPUT"
+          echo "cloudfront_distribution_id=$(terraform -chdir=infra output -raw cloudfront_distribution_id)" >> "$GITHUB_OUTPUT"
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 9.15.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile=false
+
+      - name: Build Web Application (Prod Configuration)
+        run: pnpm --filter @insurance-agent/web build
+        env:
+          NEXT_PUBLIC_API_URL: ${{ steps.tf.outputs.api_endpoint }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_FIREBASE_API_KEY: ${{ secrets.NEXT_PUBLIC_FIREBASE_API_KEY }}
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
+          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
+          NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID }}
+          NEXT_PUBLIC_USE_FIREBASE_EMULATORS: 'false'
+
+      - name: Sync Static Export to S3 & Invalidate CloudFront
+        run: |
+          aws s3 sync apps/web/out "s3://${{ steps.tf.outputs.hosting_bucket }}" --delete
+          aws cloudfront create-invalidation --distribution-id "${{ steps.tf.outputs.cloudfront_distribution_id }}" --paths "/*"

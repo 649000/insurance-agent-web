@@ -14,7 +14,7 @@ Every agent working on this codebase must adhere to the following architectural 
    - The Next.js application is strictly a client-facing web application.
    - **FORBIDDEN**: Creating `/app/api/*` routes, Route Handlers (`route.ts`), or using Next.js for server-side business logic or mutations.
    - All data reading is done via the **Supabase JavaScript Client** secured by **Row Level Security (RLS)**.
-   - All complex business logic, transactions, policy processing, and mutations are handled by **Python Firebase Functions**.
+   - All complex business logic, transactions, policy processing, and mutations are handled by **Python AWS Lambda Functions** behind **API Gateway (HTTP API)** with a **Firebase JWT Authorizer**.
 2. **Mobile-First Interaction**:
    - Every interface must be designed, styled, and tested mobile-first.
    - Ensure clean responsive layouts, touch-friendly hit targets, and zero horizontal scrolling on mobile viewports.
@@ -46,13 +46,13 @@ Always use the **LTS (Long-Term Support)** or stable production release of all l
 | Tier | Technology | Notes / Constraints |
 | :--- | :--- | :--- |
 | **Monorepo Manager** | Turborepo + `pnpm` (Node.js 24+ LTS) | Manages dependencies, build caching, and pipelines |
-| **Python Environment**| `uv` (Python 3.13 LTS / Firebase Runtime) | Ultra-fast virtualenv and lockfile management |
-| **Frontend** | Next.js 16 (App Router), React 19 | Static / Client-Side Rendering with BaaS |
+| **Python Environment**| `uv` (Python 3.13 LTS / AWS Lambda `arm64`) | Ultra-fast virtualenv and lockfile management |
+| **Frontend** | Next.js 16 (App Router), React 19 | Static export (`apps/web/out`) hosted on AWS S3 + CloudFront |
 | **Styling & UI** | Tailwind CSS v4 + `shadcn/ui` + Lucide Icons | Accessible, headless, composable design system with CSS-first theme tokens |
 | **Authentication** | Firebase Auth (Client SDK v13+) | Email/Password, Google Sign-In, Mandatory 2FA |
-| **Object Storage** | Firebase Storage (GCS) | Secure policy document uploads (governed by OpenSpec) |
+| **Object Storage** | Amazon S3 (`ap-southeast-1`) + SQS | Encrypted policy document uploads via presigned URLs + async DLQ |
 | **Primary Database** | Supabase PostgreSQL 15 / 17 | Accessed via Supabase Client + Postgres RLS |
-| **Serverless Backend**| Firebase Cloud Functions (Python 3.13) | Firebase Callable Functions (`on_call`, `min_instances=0`) |
+| **Serverless Backend**| AWS Lambda (Python 3.13) + API Gateway HTTP API | Managed via Terraform (`infra/`, S3 remote state) with Firebase JWT Authorizer |
 | **Schema Validation** | `zod` v4 (TypeScript), `pydantic` v2 (Python) | Runtime validation at all system boundaries |
 | **Testing** | Vitest + React Testing Library + Playwright + Pytest | Offline, zero-cloud dependency |
 | **CI/CD & Security** | GitHub Actions + CodeQL + Semgrep + OWASP ZAP | Automated testing, SAST, DAST, & DB migrations |
@@ -222,6 +222,10 @@ USING (
      The database RLS policy must verify that the authenticated user (or their dependent) owns the policy.
      Do not rely on the frontend to filter or enforce ownership.
      ```
+4. **Database Portability (Future Migration Readiness)**:
+   - Isolate all frontend Supabase PostgREST queries inside feature service modules (`apps/web/src/features/*/services/`); never call `supabase.from(...)` directly inside React components or hooks.
+   - Keep `user_id` stored as `text` (Firebase UID) and avoid tight coupling to Supabase-proprietary features in domain logic so the database can later migrate to AWS RDS PostgreSQL or Neon without rewriting UI components.
+   - Route complex queries, aggregations, and all mutations through the serverless backend.
 
 ---
 
@@ -292,8 +296,8 @@ All non-trivial work goes through OpenSpec. The specification is the single sour
 ### 8.7 Hosting & Static Export Architecture
 * Because Next.js serves strictly as a client-side SPA with zero server routes:
   - `apps/web/next.config.mjs` MUST configure `output: 'export'` with `distDir: 'out'`.
-  - `firebase.json` hosting target MUST point to `apps/web/out` with SPA rewrite rules (`"source": "**", "destination": "/index.html"`).
-  - Security headers (CSP, X-Content-Type-Options, Frame-Options) MUST be defined in `firebase.json` under `hosting.headers` (since static exports do not process Next.js server `headers()`).
+  - Static assets in `apps/web/out` are synced to a private S3 bucket and served via **Amazon CloudFront** (with SPA 403/404 -> `/index.html` fallback).
+  - Security headers (CSP, HSTS, X-Content-Type-Options, X-Frame-Options) MUST be defined in the CloudFront Response Headers Policy in `infra/modules/hosting/`.
 
 ---
 
@@ -328,10 +332,10 @@ Before adding any dependency:
    - **Canonical Secret Names** (identical across both `dev` and `prod`):
      - `SUPABASE_ACCESS_TOKEN`: Supabase Personal Access Token for CLI authentication.
      - `SUPABASE_DB_PASSWORD`: PostgreSQL database password for that environment's Supabase instance.
-     - `FIREBASE_TOKEN` (or `FIREBASE_SERVICE_ACCOUNT`): Deployment credential for Firebase Hosting & Functions.
    - **Canonical Variable Names** (non-sensitive):
+     - `AWS_ROLE_ARN`: IAM OIDC role ARN assumed by GitHub Actions for Terraform & S3/CloudFront deployment.
+     - `AWS_REGION`: Target AWS region (`ap-southeast-1`).
      - `SUPABASE_PROJECT_REF`: The target Supabase project ID (e.g., `llhzdoqqdndjdrqdzzuc` for dev).
-     - `FIREBASE_PROJECT_ID`: The target Firebase project ID (e.g., `insurance-agent-e9cbe` for dev).
      - `NEXT_PUBLIC_SUPABASE_URL`: The Supabase project URL.
 
 ---

@@ -1,13 +1,11 @@
 [project]
 name = "insurance-agent-functions"
 version = "0.1.0"
-description = "Python Firebase Cloud Functions for Insurance Portfolio & Gap Calculations"
+description = "Python AWS Lambda Functions for Insurance Portfolio & Gap Calculations"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.13"
 dependencies = [
-    "firebase-admin>=6.5.0",
-    "firebase-functions>=0.4.0",
-    "functions-framework>=3.8.0",
+    "boto3>=1.35.0",
     "pydantic>=2.6.0",
     "psycopg[binary]>=3.1.18",
 ]
@@ -15,17 +13,18 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0.0",
+    "pytest-cov>=5.0.0",
     "pytest-mock>=3.12.0",
     "ruff>=0.3.0",
 ]
 
 [tool.ruff]
 line-length = 100
-target-version = "py311"
+target-version = "py313"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = [".", "src"]

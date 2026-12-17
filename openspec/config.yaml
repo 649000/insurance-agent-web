@@ -2,7 +2,7 @@ schema: spec-driven
 
 context: |
   Project: Insurance Portfolio Tracker for Singapore families (insurance-agent-web)
-  Stack: Turborepo + pnpm (Node.js 24+), Next.js 16 (App Router, Client-facing BaaS ONLY, NO /app/api routes), Tailwind CSS v4, Zod v4, Supabase PostgreSQL 15/17 with RLS, Firebase Auth (Client SDK v13+ with 2FA), Firebase Functions (Python 3.13 with uv & Pydantic v2).
+  Stack: Turborepo + pnpm (Node.js 24+), Next.js 16 (App Router, Static Export hosted on AWS S3 + CloudFront, NO /app/api routes), Tailwind CSS v4, Zod v4, Supabase PostgreSQL 15/17 with RLS, Firebase Auth (Client SDK v13+ with 2FA), AWS Serverless (API Gateway HTTP API + Firebase JWT Authorizer, Python 3.13 Lambda with uv & Pydantic v2, S3 + SQS/DLQ), managed with Terraform (`infra/`, S3 remote state in `ap-southeast-1`).
   Strict Directives:
   - NO NRIC/FIN collection: Under Singapore PDPA, never collect, store, or display NRIC/FIN numbers.
   - NO Next.js API routes or route handlers: Reads via Supabase client + RLS, mutations via Python Firebase Functions.
@@ -10,6 +10,19 @@ context: |
   - Hermetic testing: Zero live cloud in automated tests (local Supabase Docker + Firebase emulators).
   - Standard SG Insurance taxonomy: LIFE, HEALTH, CRITICAL_ILLNESS, DISABILITY, PERSONAL_ACCIDENT, SAVINGS_ENDOWMENT, INVESTMENT_LINKED. Insurers: AIA, Great Eastern, Prudential, Singlife, Income Insurance, Manulife, HSBC Life, FWD, Tokio Marine, Raffles Health, etc.
   - Singapore Locale & Format: British English (en-SG), Day-first dates (DD/MM/YYYY), SGD currency (S$), SGT timezone (Asia/Singapore, UTC+8). Use standard formatters from @insurance-agent/shared.
+  - Policy Digester Scope (ranked from least to most variation):
+    * MVP1 (National & Standardised Schemes):
+      1. Dependants' Protection Scheme / DPS (LIFE baseline; Great Eastern only, fixed S$ 70k/55k tiers)
+      2. CareShield Life & Supplements (DISABILITY; uniform base + 3 supplement insurers: Great Eastern, Income Insurance, Singlife)
+      3. MediShield Life, Integrated Shield Plans (IP) & Riders (HEALTH; bounded IP insurers, standard ward tiers, deductible/co-insurance/rider caps)
+    * MVP2 (Core Commercial Protection):
+      4. Term Life (LIFE)
+      5. Critical Illness — Standalone & Riders (CRITICAL_ILLNESS)
+      6. Whole Life (LIFE)
+    * Future (High Variation / Wealth):
+      7. Personal Accident (PERSONAL_ACCIDENT)
+      8. Savings & Endowment (SAVINGS_ENDOWMENT)
+      9. Investment-Linked Policies / ILP (INVESTMENT_LINKED)
 
 rules:
   proposal:
