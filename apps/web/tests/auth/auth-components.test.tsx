@@ -106,7 +106,7 @@ describe('Auth UI Components', () => {
         'my-secret-pass',
         pendingCred,
       );
-      expect(mockPush).toHaveBeenCalledWith('/');
+      expect(mockPush).toHaveBeenCalledWith('/dashboard');
     });
   });
 

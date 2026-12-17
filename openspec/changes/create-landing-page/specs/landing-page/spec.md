@@ -1,0 +1,27 @@
+# Specification: Landing Page
+
+## Requirements
+
+### Requirement: Public Landing Page at Root Route
+The application SHALL render the public landing page at `/` following the OpenDesign `landing.html` structure and copy.
+
+#### Scenario: Visitor loads root route
+- **WHEN** a user navigates to `/`
+- **THEN** the page displays the hero headline "Read the Fine Print. Before You Need It." with links to `/signup` ("Read Your Policies") and `#sample` ("See How an Answer Reads")
+- **AND** displays the "What Answers Sound Like" ledger with Covered, Not Covered, and Unclear examples
+- **AND** displays the dark Sample Answer band (`#sample`), What It Reads (`#reads`), How It Works (`#how`), Nothing to Sell (`#independent`), Privacy (`#privacy`), FAQ (`#questions`), Closing CTA, and public footer.
+
+### Requirement: Public Header & Theme Toggle
+The landing page SHALL render a sticky/top public header with brand identity, section anchor links, a light/dark theme toggle, a "Sign In" link to `/login`, and an "Open the App" link to `/dashboard`.
+
+#### Scenario: Visitor toggles colour theme
+- **WHEN** the user clicks the theme toggle button in the landing page header
+- **THEN** the `dark` class on `document.documentElement` is toggled and persisted in `localStorage` under `aia.theme`
+- **AND** the button updates its `aria-pressed` and `aria-label` attributes.
+
+### Requirement: Portfolio Dashboard Relocation
+The existing Family Insurance Portfolio dashboard SHALL be served at `/dashboard`, and authenticated navigation and sign-in/sign-up redirects SHALL target `/dashboard`.
+
+#### Scenario: Authenticated user opens the app
+- **WHEN** a user clicks "Open the App" or completes sign-in/sign-up
+- **THEN** they are navigated to `/dashboard` where the Family Insurance Portfolio is rendered inside `AppShell`.

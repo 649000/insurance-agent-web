@@ -37,7 +37,7 @@ export function SignUpForm() {
   const [submitting, setSubmitting] = React.useState(false);
 
   const navigateHome = React.useCallback(() => {
-    router.push('/');
+    router.push('/dashboard');
   }, [router]);
 
   const {

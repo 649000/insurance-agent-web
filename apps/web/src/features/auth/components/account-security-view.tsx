@@ -64,7 +64,7 @@ export function AccountSecurityView() {
     <div className="mx-auto max-w-2xl space-y-6">
       <div className="space-y-2">
         <Link
-          href="/"
+          href="/dashboard"
           className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors py-1"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />

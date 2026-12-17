@@ -290,7 +290,7 @@ describe('Account Security UI Components', () => {
         fakeResolver,
         '654321',
       );
-      expect(mockPush).toHaveBeenCalledWith('/');
+      expect(mockPush).toHaveBeenCalledWith('/dashboard');
     });
   });
 });

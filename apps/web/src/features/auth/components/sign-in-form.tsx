@@ -40,7 +40,7 @@ export function SignInForm() {
     React.useState<MultiFactorResolver | null>(null);
 
   const navigateHome = React.useCallback(() => {
-    router.push('/');
+    router.push('/dashboard');
   }, [router]);
 
   const {

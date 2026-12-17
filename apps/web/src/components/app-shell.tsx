@@ -17,19 +17,19 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   {
     label: 'Ask',
-    href: '/#ask',
+    href: '/dashboard#ask',
     icon: MessageSquareText,
-    matchPaths: ['/'],
+    matchPaths: ['/dashboard'],
   },
   {
     label: 'Policies',
-    href: '/#policies',
+    href: '/dashboard#policies',
     icon: FileText,
     matchPaths: [],
   },
   {
     label: 'Family',
-    href: '/#family',
+    href: '/dashboard#family',
     icon: Users,
     matchPaths: [],
   },
@@ -43,10 +43,14 @@ const NAV_ITEMS: NavItem[] = [
 
 /**
  * Responsive application shell with desktop left sidebar, mobile bottom tab bar,
- * and 960px max content width.
+ * and 960px max content width. Bypassed on the public landing page (`/`).
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+
+  if (pathname === '/') {
+    return <>{children}</>;
+  }
 
   return (
     <div className="min-h-screen bg-surface text-text">

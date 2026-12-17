@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="agent-icon-dark-title agent-icon-dark-desc">
+  <title id="agent-icon-dark-title">Artificial Insurance Agent</title>
+  <desc id="agent-icon-dark-desc">Dark-mode mark: a simple reading robot holding a policy document with two printed lines.</desc>
+  <defs>
+    <mask id="agent-head-dark" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect width="64" height="64" fill="#000"/>
+      <rect x="14" y="10" width="36" height="24" rx="10" fill="#fff"/>
+      <rect x="10.4" y="18" width="4" height="8.5" rx="2" fill="#fff"/>
+      <rect x="49.6" y="18" width="4" height="8.5" rx="2" fill="#fff"/>
+      <rect x="30.6" y="5.2" width="2.8" height="6" rx="1.2" fill="#fff"/>
+      <circle cx="32" cy="4.8" r="2.8" fill="#fff"/>
+      <rect x="22.8" y="18.8" width="4.6" height="7" rx="2.3" fill="#000"/>
+      <rect x="36.6" y="18.8" width="4.6" height="7" rx="2.3" fill="#000"/>
+      <rect x="19" y="33" width="26" height="25" rx="4.5" fill="#000" stroke="#000" stroke-width="5"/>
+    </mask>
+    <mask id="agent-doc-dark" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect width="64" height="64" fill="#000"/>
+      <rect x="19" y="33" width="26" height="25" rx="4.5" fill="#fff"/>
+      <rect x="12.5" y="42" width="9.5" height="6" rx="3" fill="#fff"/>
+      <rect x="42" y="42" width="9.5" height="6" rx="3" fill="#fff"/>
+      <rect x="24.5" y="44.6" width="15" height="2.8" rx="1.4" fill="#000"/>
+      <rect x="24.5" y="50" width="10" height="2.8" rx="1.4" fill="#000"/>
+    </mask>
+  </defs>
+  <g fill="#FAFAF7">
+    <g mask="url(#agent-head-dark)">
+      <rect x="14" y="10" width="36" height="24" rx="10"/>
+      <rect x="10.4" y="18" width="4" height="8.5" rx="2"/>
+      <rect x="49.6" y="18" width="4" height="8.5" rx="2"/>
+      <rect x="30.6" y="5.2" width="2.8" height="6" rx="1.2"/>
+      <circle cx="32" cy="4.8" r="2.8"/>
+    </g>
+    <g mask="url(#agent-doc-dark)">
+      <rect x="19" y="33" width="26" height="25" rx="4.5"/>
+      <rect x="12.5" y="42" width="9.5" height="6" rx="3"/>
+      <rect x="42" y="42" width="9.5" height="6" rx="3"/>
+    </g>
+  </g>
+</svg>
