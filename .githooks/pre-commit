@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-exec "$(git rev-parse --show-toplevel)/scripts/check-secrets.sh" --staged
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "ERROR: gitleaks is not installed. Install with: brew install gitleaks" >&2
+  exit 1
+fi
+
+exec gitleaks git --staged --redact --no-banner

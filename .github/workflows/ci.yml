@@ -152,8 +152,10 @@ jobs:
           uv run ruff check .
           uv run bandit -r src lambda_handlers.py -ll
 
-      - name: Check for Hardcoded Secrets & Workflow Fallbacks
-        run: ./scripts/check-secrets.sh
+      - name: Gitleaks Secret & Fallback Scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Semgrep Security Scan
         uses: semgrep/semgrep-action@v1

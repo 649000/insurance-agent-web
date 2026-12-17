@@ -1,0 +1,13 @@
+title = "Gitleaks configuration for insurance-agent-web"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "github-workflow-fallback"
+description = "Forbid hardcoded fallback values on GitHub Actions secrets/vars (except AWS_REGION)"
+regex = '''\$\{\{\s*(?:secrets|vars)\.[A-Za-z0-9_]+\s*\|\|'''
+path = '''^\.github/workflows/.*\.ya?ml$'''
+
+  [[rules.allowlists]]
+  regexes = ['''\$\{\{\s*vars\.AWS_REGION\s*\|\|''']
