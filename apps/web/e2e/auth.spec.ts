@@ -1,16 +1,19 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Core Authentication Flows', () => {
-  test('sign-in page renders mobile-first without horizontal overflow and validates password length', async ({
+  test('sign-in page renders mobile-first without authenticated shell chrome and validates password length', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/login');
 
-    await expect(page.getByText('Sign in').first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Sign In' })).toBeVisible();
     await expect(
-      page.getByRole('button', { name: 'Sign in with Google' }),
+      page.getByRole('button', { name: 'Continue with Google' }),
     ).toBeVisible();
+    await expect(
+      page.getByRole('navigation', { name: 'Mobile navigation' }),
+    ).toHaveCount(0);
 
     const hasHorizontalScroll = await page.evaluate(() => {
       return (
@@ -29,11 +32,24 @@ test.describe('Core Authentication Flows', () => {
     ).toBeVisible();
   });
 
-  test('sign-up page validates email and password', async ({ page }) => {
+  test('sign-up page validates email, password, and confirmation password without requiring full name', async ({
+    page,
+  }) => {
     await page.goto('/signup');
 
-    await page.getByLabel('Email address').fill('invalid-email');
-    await page.getByLabel('Password').fill('12345');
+    await expect(page.getByLabel(/Full name/i)).toHaveCount(0);
+    await expect(page.getByLabel(/Nickname/i)).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Terms of Use' })).toHaveAttribute(
+      'href',
+      '/terms',
+    );
+    await expect(
+      page.getByRole('link', { name: 'Privacy Policy' }),
+    ).toHaveAttribute('href', '/privacy');
+
+    await page.getByLabel(/Email address/i).fill('invalid-email');
+    await page.getByLabel(/^Password/).fill('12345');
+    await page.getByLabel(/^Confirm password/).fill('67890');
     await page.getByRole('button', { name: 'Create account' }).click();
 
     await expect(
@@ -42,15 +58,40 @@ test.describe('Core Authentication Flows', () => {
     await expect(
       page.getByText('Password must be at least 8 characters'),
     ).toBeVisible();
+    await expect(page.getByText('Passwords do not match')).toBeVisible();
   });
 
-  test('forgot-password page validates email and navigates back to sign in', async ({
+  test('forgot-password page renders cleanly and navigates back to sign in', async ({
     page,
   }) => {
     await page.goto('/forgot-password');
 
-    await expect(page.getByText('Reset password')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Reset Password' }),
+    ).toBeVisible();
     await page.getByRole('link', { name: 'Back to sign in' }).click();
     await expect(page).toHaveURL(/\/login\/?$/);
+  });
+
+  test('legal pages render without authenticated shell chrome', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+
+    await page.goto('/terms');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Terms of Use' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('navigation', { name: 'Mobile navigation' }),
+    ).toHaveCount(0);
+
+    await page.goto('/privacy');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Privacy Policy' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('navigation', { name: 'Mobile navigation' }),
+    ).toHaveCount(0);
   });
 });

@@ -17,6 +17,7 @@ import {
   signOut,
   unlink,
   updatePassword,
+  updateProfile,
   verifyBeforeUpdateEmail,
   type AuthCredential,
   type MultiFactorError,
@@ -156,11 +157,13 @@ function mapAuthError(error: unknown, fallbackMessage: string): AuthServiceError
 }
 
 /**
- * Registers a new user with email & password and sends a verification email.
+ * Registers a new user with email & password, optionally saves a nickname as
+ * their display name, and sends a verification email.
  */
 export async function signUpWithEmail(
   email: string,
   password: string,
+  nickname?: string,
 ): Promise<User> {
   try {
     const credential = await createUserWithEmailAndPassword(
@@ -168,6 +171,10 @@ export async function signUpWithEmail(
       email,
       password,
     );
+    const trimmedNickname = nickname?.trim();
+    if (trimmedNickname) {
+      await updateProfile(credential.user, { displayName: trimmedNickname });
+    }
     await sendEmailVerification(credential.user);
     return credential.user;
   } catch (error) {

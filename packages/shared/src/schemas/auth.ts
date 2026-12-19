@@ -15,10 +15,29 @@ export const passwordSchema = z
     `Password must be at least ${MIN_PASSWORD_LENGTH} characters`
   );
 
-export const signUpSchema = z.object({
-  email: emailSchema,
-  password: passwordSchema,
-});
+export const MAX_NICKNAME_LENGTH = 50;
+
+export const nicknameSchema = z
+  .string()
+  .trim()
+  .max(
+    MAX_NICKNAME_LENGTH,
+    `Nickname must be ${MAX_NICKNAME_LENGTH} characters or fewer`
+  )
+  .optional()
+  .transform((value) => (value && value.length > 0 ? value : undefined));
+
+export const signUpSchema = z
+  .object({
+    nickname: nicknameSchema,
+    email: emailSchema,
+    password: passwordSchema,
+    confirmPassword: z.string().min(1, 'Please confirm your password'),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  });
 
 export type SignUpInput = z.infer<typeof signUpSchema>;
 

@@ -59,21 +59,78 @@ describe('Auth UI Components', () => {
     };
   });
 
-  it('validates minimum 8-character password on SignUpForm', () => {
+  it('validates minimum 8-character password and mismatched confirm password on SignUpForm', () => {
     render(<SignUpForm />);
 
-    fireEvent.change(screen.getByLabelText('Email address'), {
+    expect(screen.queryByLabelText(/Full name/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/NRIC|FIN/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Terms of Use' })).toHaveAttribute(
+      'href',
+      '/terms',
+    );
+    expect(
+      screen.getByRole('link', { name: 'Privacy Policy' }),
+    ).toHaveAttribute('href', '/privacy');
+
+    fireEvent.change(screen.getByLabelText(/Email address/i), {
       target: { value: 'alice@example.com' },
     });
-    fireEvent.change(screen.getByLabelText('Password'), {
+    fireEvent.change(screen.getByLabelText(/^Password/), {
       target: { value: '1234567' },
+    });
+    fireEvent.change(screen.getByLabelText(/^Confirm password/), {
+      target: { value: 'different' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
 
     expect(
       screen.getByText('Password must be at least 8 characters'),
     ).toBeInTheDocument();
+    expect(screen.getByText('Passwords do not match')).toBeInTheDocument();
     expect(mockAuthService.signUpWithEmail).not.toHaveBeenCalled();
+  });
+
+  it('passes optional nickname on SignUpForm submission', async () => {
+    mockAuthService.signUpWithEmail.mockResolvedValue({ uid: 'user-new' });
+
+    render(<SignUpForm />);
+    fireEvent.change(screen.getByLabelText(/Nickname/i), {
+      target: { value: 'Alex' },
+    });
+    fireEvent.change(screen.getByLabelText(/Email address/i), {
+      target: { value: 'alex@example.com' },
+    });
+    fireEvent.change(screen.getByLabelText(/^Password/), {
+      target: { value: 'password123' },
+    });
+    fireEvent.change(screen.getByLabelText(/^Confirm password/), {
+      target: { value: 'password123' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
+
+    await waitFor(() => {
+      expect(mockAuthService.signUpWithEmail).toHaveBeenCalledWith(
+        'alex@example.com',
+        'password123',
+        'Alex',
+      );
+      expect(mockPush).toHaveBeenCalledWith('/dashboard');
+    });
+  });
+
+  it('toggles password visibility on SignInForm', () => {
+    render(<SignInForm />);
+    const passwordInput = screen.getByLabelText('Password');
+    const toggle = screen.getByRole('button', { name: 'Show password' });
+
+    expect(passwordInput).toHaveAttribute('type', 'password');
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+
+    fireEvent.click(toggle);
+    expect(passwordInput).toHaveAttribute('type', 'text');
+    expect(
+      screen.getByRole('button', { name: 'Hide password' }),
+    ).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('handles Google account collision by prompting for existing password and linking', async () => {
@@ -86,7 +143,9 @@ describe('Auth UI Components', () => {
     mockAuthService.linkGoogleWithPassword.mockResolvedValue({ uid: 'user-1' });
 
     render(<SignInForm />);
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in with Google' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Continue with Google' }),
+    );
 
     expect(
       await screen.findByText('Existing account detected'),

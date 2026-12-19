@@ -41,14 +41,30 @@ const NAV_ITEMS: NavItem[] = [
   },
 ];
 
+const PUBLIC_ROUTES = new Set([
+  '/',
+  '/login',
+  '/signup',
+  '/forgot-password',
+  '/terms',
+  '/privacy',
+]);
+
+function normalizePathname(pathname: string): string {
+  if (pathname.length > 1 && pathname.endsWith('/')) {
+    return pathname.slice(0, -1);
+  }
+  return pathname;
+}
+
 /**
  * Responsive application shell with desktop left sidebar, mobile bottom tab bar,
- * and 960px max content width. Bypassed on the public landing page (`/`).
+ * and 960px max content width. Bypassed on public landing, auth, and legal routes.
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  const pathname = normalizePathname(usePathname());
 
-  if (pathname === '/') {
+  if (PUBLIC_ROUTES.has(pathname)) {
     return <>{children}</>;
   }
 

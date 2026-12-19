@@ -1,9 +1,10 @@
+import { AuthShell } from '@/features/auth/components/auth-shell';
 import { SignUpForm } from '@/features/auth/components/sign-up-form';
 
 export default function SignUpPage() {
   return (
-    <div className="py-4 sm:py-8">
+    <AuthShell wide>
       <SignUpForm />
-    </div>
+    </AuthShell>
   );
 }
