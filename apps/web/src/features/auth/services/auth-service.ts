@@ -4,6 +4,7 @@ import {
   GoogleAuthProvider,
   TotpMultiFactorGenerator,
   createUserWithEmailAndPassword,
+  deleteUser,
   getMultiFactorResolver,
   linkWithCredential,
   linkWithPopup,
@@ -698,6 +699,22 @@ export async function resolveTotpSignIn(
     throw mapAuthError(
       error,
       'Invalid 6-digit authenticator code. Please try again.',
+    );
+  }
+}
+
+/**
+ * Permanently deletes the currently signed-in Firebase Auth account.
+ * Requires recent authentication; throws AuthServiceError with
+ * `auth/requires-recent-login` if the session is stale.
+ */
+export async function deleteCurrentAccount(user: User): Promise<void> {
+  try {
+    await deleteUser(user);
+  } catch (error) {
+    throw mapAuthError(
+      error,
+      'Unable to delete your account right now. Please try again.',
     );
   }
 }

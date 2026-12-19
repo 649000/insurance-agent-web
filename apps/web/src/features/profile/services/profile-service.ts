@@ -197,3 +197,32 @@ export async function updateThemePreference(
 
   return mapRowToProfile(data as ProfileRow);
 }
+
+/**
+ * Permanently deletes all policies and profiles (including dependants and
+ * archived profiles) owned by the authenticated user under RLS.
+ */
+export async function deleteAllUserData(
+  userId: string,
+  firebaseToken: string,
+): Promise<void> {
+  const supabase = getSupabaseClient(firebaseToken);
+
+  const { error: policiesError } = await supabase
+    .from('policies')
+    .delete()
+    .eq('user_id', userId);
+
+  if (policiesError) {
+    throw new Error(`Unable to delete your policies: ${policiesError.message}`);
+  }
+
+  const { error: profilesError } = await supabase
+    .from('profiles')
+    .delete()
+    .or(`user_id.eq.${userId},parent_id.eq.${userId}`);
+
+  if (profilesError) {
+    throw new Error(`Unable to delete your profiles: ${profilesError.message}`);
+  }
+}

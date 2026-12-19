@@ -4,11 +4,9 @@ import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  ArrowLeft,
   CheckCircle2,
   Monitor,
   Moon,
-  Settings,
   Sun,
 } from 'lucide-react';
 import {
@@ -185,10 +183,10 @@ export function ProfileSettingsView() {
 
   if (authLoading || !user) {
     return (
-      <div className="mx-auto max-w-2xl space-y-4">
-        <div className="h-8 w-56 animate-pulse rounded-md bg-muted" />
-        <div className="h-44 animate-pulse rounded-xl bg-muted" />
-        <div className="h-44 animate-pulse rounded-xl bg-muted" />
+      <div className="space-y-6">
+        <div className="h-9 w-40 animate-pulse rounded-lg bg-primary-subtle" />
+        <div className="h-44 animate-pulse rounded-lg border border-border bg-surface-raised" />
+        <div className="h-44 animate-pulse rounded-lg border border-border bg-surface-raised" />
       </div>
     );
   }
@@ -203,20 +201,12 @@ export function ProfileSettingsView() {
   const formattedDob = dateOfBirth ? formatSgDate(dateOfBirth) : '';
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <div className="space-y-2">
-        <Link
-          href="/dashboard"
-          className="inline-flex items-center gap-1.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          Back to portfolio
-        </Link>
-        <div className="flex items-center gap-2">
-          <Settings className="h-6 w-6 text-primary" aria-hidden="true" />
-          <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
-        </div>
-        <p className="text-sm text-muted-foreground">
+    <div className="space-y-6 sm:space-y-7">
+      <header className="space-y-1">
+        <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-text sm:text-[32px]">
+          Settings
+        </h1>
+        <p className="text-base text-text-muted">
           Manage your account profile, preferences, and how you sign in. To
           manage spouse or children profiles, go to{' '}
           <Link
@@ -227,7 +217,7 @@ export function ProfileSettingsView() {
           </Link>
           .
         </p>
-      </div>
+      </header>
 
       <SettingsNavTabs />
 

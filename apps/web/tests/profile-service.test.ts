@@ -5,17 +5,23 @@ const mockMaybeSingle = vi.fn();
 const mockSingle = vi.fn();
 const mockInsert = vi.fn();
 const mockUpdate = vi.fn();
+const mockDelete = vi.fn();
 
 const createChain = () => {
   const chain: Record<string, unknown> = {};
   chain.select = vi.fn(() => chain);
   chain.eq = vi.fn(() => chain);
+  chain.or = vi.fn(() => chain);
   chain.insert = (payload: unknown) => {
     mockInsert(payload);
     return chain;
   };
   chain.update = (payload: unknown) => {
     mockUpdate(payload);
+    return chain;
+  };
+  chain.delete = () => {
+    mockDelete();
     return chain;
   };
   chain.maybeSingle = mockMaybeSingle;
@@ -30,6 +36,7 @@ vi.mock('@/lib/supabase', () => ({
 }));
 
 import {
+  deleteAllUserData,
   getOrCreatePersonalProfile,
   updatePersonalProfile,
   updateThemePreference,
@@ -156,5 +163,10 @@ describe('profile-service', () => {
 
     expect(mockUpdate).toHaveBeenCalledWith({ theme_preference: 'LIGHT' });
     expect(updated.themePreference).toBe('LIGHT');
+  });
+
+  it('deletes all policies and profiles for the user', async () => {
+    await deleteAllUserData('firebase-uid-123', 'token-abc');
+    expect(mockDelete).toHaveBeenCalledTimes(2);
   });
 });
