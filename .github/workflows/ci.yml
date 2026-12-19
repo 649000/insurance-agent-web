@@ -213,7 +213,10 @@ jobs:
 
       - name: Install Playwright Browsers
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm --filter @insurance-agent/web exec playwright install --with-deps chromium webkit
+        run: pnpm --filter @insurance-agent/web exec playwright install chromium webkit
+
+      - name: Install Playwright System Dependencies
+        run: pnpm --filter @insurance-agent/web exec playwright install-deps chromium webkit
 
       - name: Run E2E Smoke Tests
         run: pnpm --filter @insurance-agent/web test:e2e
