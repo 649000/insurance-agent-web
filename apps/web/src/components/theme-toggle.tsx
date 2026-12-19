@@ -2,6 +2,12 @@
 
 import * as React from 'react';
 import { Moon, Sun } from 'lucide-react';
+import { useOptionalProfile } from '@/features/profile/hooks/profile-context';
+import {
+  applyThemeToDocument,
+  readStoredThemePreference,
+  writeStoredThemePreference,
+} from '@/features/profile/services/theme-utils';
 import { cn } from '@/lib/utils';
 
 export interface ThemeToggleProps {
@@ -9,50 +15,30 @@ export interface ThemeToggleProps {
 }
 
 /**
- * Persistent light/dark theme toggle using the OpenDesign `aia.theme` storage key
- * and `prefers-color-scheme` fallback.
+ * Persistent light/dark theme toggle using the OpenDesign `aia.theme` storage key,
+ * `prefers-color-scheme` fallback, and per-account database sync when signed in.
  */
 export function ThemeToggle({ className }: ThemeToggleProps) {
-  const [isDark, setIsDark] = React.useState(false);
+  const profileContext = useOptionalProfile();
+  const [standaloneDark, setStandaloneDark] = React.useState(false);
 
   React.useEffect(() => {
-    let savedTheme: string | null = null;
-    try {
-      savedTheme = localStorage.getItem('aia.theme');
-    } catch {
-      savedTheme = null;
-    }
-    const prefersDark =
-      typeof window !== 'undefined' &&
-      Boolean(window.matchMedia?.('(prefers-color-scheme: dark)').matches);
-    const nextDark =
-      savedTheme === 'dark'
-        ? true
-        : savedTheme === 'light'
-          ? false
-          : prefersDark;
+    if (profileContext) return;
+    const stored = readStoredThemePreference() ?? 'SYSTEM';
+    setStandaloneDark(applyThemeToDocument(stored));
+  }, [profileContext]);
 
-    document.documentElement.classList.toggle('dark', nextDark);
-    document.documentElement.setAttribute(
-      'data-theme',
-      nextDark ? 'dark' : 'light',
-    );
-    setIsDark(nextDark);
-  }, []);
+  const isDark = profileContext ? profileContext.isDark : standaloneDark;
 
   const handleToggleTheme = () => {
-    const nextDark = !isDark;
-    document.documentElement.classList.toggle('dark', nextDark);
-    document.documentElement.setAttribute(
-      'data-theme',
-      nextDark ? 'dark' : 'light',
-    );
-    try {
-      localStorage.setItem('aia.theme', nextDark ? 'dark' : 'light');
-    } catch {
-      // Ignore storage errors in restricted environments
+    const nextPreference = isDark ? 'LIGHT' : 'DARK';
+    if (profileContext) {
+      void profileContext.setThemePreference(nextPreference);
+      return;
     }
-    setIsDark(nextDark);
+
+    writeStoredThemePreference(nextPreference);
+    setStandaloneDark(applyThemeToDocument(nextPreference));
   };
 
   return (

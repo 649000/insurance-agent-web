@@ -3,7 +3,8 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Shield } from 'lucide-react';
+import { ArrowLeft, Settings } from 'lucide-react';
+import { SettingsNavTabs } from '@/components/settings-nav-tabs';
 import { ConnectedAccountsCard } from '@/features/auth/components/connected-accounts-card';
 import { EmailManagementCard } from '@/features/auth/components/email-management-card';
 import { PasswordManagementCard } from '@/features/auth/components/password-management-card';
@@ -71,14 +72,15 @@ export function AccountSecurityView() {
           Back to portfolio
         </Link>
         <div className="flex items-center gap-2">
-          <Shield className="h-6 w-6 text-primary" aria-hidden="true" />
-          <h1 className="text-2xl font-bold tracking-tight">Account Security</h1>
+          <Settings className="h-6 w-6 text-primary" aria-hidden="true" />
+          <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
         </div>
         <p className="text-sm text-muted-foreground">
-          Manage your password, email address, connected sign-in methods, and
-          two-factor authentication.
+          Manage your account profile, preferences, and how you sign in.
         </p>
       </div>
+
+      <SettingsNavTabs />
 
       <PasswordManagementCard
         hasPasswordProvider={securityState.hasPasswordProvider}

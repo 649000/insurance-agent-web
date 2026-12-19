@@ -5,6 +5,7 @@ import type { MultiFactorInfo, User } from 'firebase/auth';
 const mockPush = vi.fn();
 const mockReplace = vi.fn();
 vi.mock('next/navigation', () => ({
+  usePathname: () => '/settings/security',
   useRouter: () => ({ push: mockPush, replace: mockReplace }),
 }));
 

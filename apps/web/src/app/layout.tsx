@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { AppShell } from '@/components/app-shell';
 import { AuthProvider } from '@/features/auth/hooks/auth-context';
+import { ProfileProvider } from '@/features/profile/hooks/profile-context';
 import './globals.css';
 
 const inter = localFont({
@@ -43,7 +44,9 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-surface text-text antialiased">
         <AuthProvider>
-          <AppShell>{children}</AppShell>
+          <ProfileProvider>
+            <AppShell>{children}</AppShell>
+          </ProfileProvider>
         </AuthProvider>
       </body>
     </html>

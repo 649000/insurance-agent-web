@@ -7,12 +7,13 @@ import {
   ChevronDown,
   LogIn,
   LogOut,
-  Settings,
   Shield,
   User,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { UserAvatar } from '@/components/ui/user-avatar';
 import { useAuth } from '@/features/auth/hooks/auth-context';
+import { useOptionalProfile } from '@/features/profile/hooks/profile-context';
 import { cn } from '@/lib/utils';
 
 interface NavItem {
@@ -55,13 +56,6 @@ function normalizePathname(pathname: string): string {
   return pathname;
 }
 
-function getInitials(label: string): string {
-  const parts = label.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return '';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0].charAt(0)}${parts[parts.length - 1].charAt(0)}`.toUpperCase();
-}
-
 /**
  * Responsive OpenDesign application shell with sticky topbar (brand lockup,
  * horizontal underline navigation, theme toggle, and account menu), fixed
@@ -72,6 +66,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = normalizePathname(usePathname());
   const router = useRouter();
   const { user, loading, signOut } = useAuth();
+  const profileContext = useOptionalProfile();
   const [signingOut, setSigningOut] = React.useState(false);
   const detailsRef = React.useRef<HTMLDetailsElement>(null);
 
@@ -79,8 +74,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return <>{children}</>;
   }
 
-  const displayName = user?.displayName?.trim() || user?.email || '';
-  const initials = displayName ? getInitials(displayName.split('@')[0] ?? '') : '';
+  const savedProfile = profileContext?.profile;
+  const displayName =
+    savedProfile?.preferredName?.trim() ||
+    savedProfile?.fullName?.trim() ||
+    user?.displayName?.trim() ||
+    user?.email ||
+    '';
+  const avatarUrl = savedProfile?.avatarUrl ?? user?.photoURL ?? null;
 
   const closeMenu = () => {
     if (detailsRef.current) {
@@ -177,12 +178,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   aria-label={`Account menu for ${displayName || 'your account'}`}
                   className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-1.5 py-1 text-text transition-colors duration-150 hover:bg-primary-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border-strong bg-primary-subtle text-xs font-semibold text-text"
-                  >
-                    {initials || <User className="h-3.5 w-3.5" />}
-                  </span>
+                  <UserAvatar
+                    name={displayName}
+                    avatarUrl={avatarUrl}
+                    size="sm"
+                  />
                   <span className="hidden max-w-[150px] truncate text-sm font-semibold sm:inline">
                     {displayName}
                   </span>
@@ -194,19 +194,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <div
                   role="menu"
                   aria-label="Account menu"
-                  className="absolute right-0 top-[calc(100%+4px)] z-50 flex min-w-[208px] flex-col gap-0.5 rounded-lg border border-border bg-surface-raised p-1.5 shadow-lg"
+                  className="absolute right-0 top-[calc(100%+4px)] z-50 flex min-w-[216px] flex-col gap-0.5 rounded-lg border border-border bg-surface-raised p-1.5 shadow-lg"
                 >
+                  <div className="px-2.5 pb-1 pt-1.5 text-xs font-semibold uppercase tracking-wide text-text-muted">
+                    Settings
+                  </div>
                   <Link
                     href="/settings"
                     role="menuitem"
                     onClick={closeMenu}
                     className="flex min-h-11 items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-semibold text-text transition-colors hover:bg-primary-subtle"
                   >
-                    <Settings
+                    <User
                       className="h-4 w-4 text-text-muted"
                       aria-hidden="true"
                     />
-                    <span>Settings</span>
+                    <span>Account Profile</span>
                   </Link>
                   <Link
                     href="/settings/security"
@@ -218,7 +221,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       className="h-4 w-4 text-text-muted"
                       aria-hidden="true"
                     />
-                    <span>Security</span>
+                    <span>Sign-in &amp; Security</span>
                   </Link>
                   <button
                     type="button"
