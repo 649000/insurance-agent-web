@@ -381,7 +381,7 @@ export function FamilyView() {
 
               <Link
                 href="/settings"
-                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-border-strong bg-surface-raised px-3.5 py-2 text-sm font-semibold text-text no-underline transition-colors hover:border-primary hover:bg-primary-subtle hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-transparent px-3 py-2 text-sm font-semibold text-text no-underline transition-colors hover:bg-primary-subtle hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <Settings className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Edit in Settings</span>
@@ -430,16 +430,16 @@ export function FamilyView() {
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+                    <div className="grid grid-cols-3 gap-1 sm:flex sm:shrink-0 sm:items-center sm:gap-1">
                       <Button
                         type="button"
-                        variant="outline"
+                        variant="ghost"
                         onClick={() => openEditDialog(member)}
                         aria-label={`Edit ${name}`}
                         disabled={isBusy}
-                        className="min-h-11 flex-1 sm:flex-none"
+                        className="min-h-11 px-3"
                       >
-                        <Pencil className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                        <Pencil className="mr-1.5 h-4 w-4 shrink-0" aria-hidden="true" />
                         Edit
                       </Button>
                       <Button
@@ -448,9 +448,9 @@ export function FamilyView() {
                         onClick={() => void handleArchiveToggle(member)}
                         aria-label={`Archive ${name}`}
                         disabled={isBusy}
-                        className="min-h-11 flex-1 sm:flex-none"
+                        className="min-h-11 px-3"
                       >
-                        <Archive className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                        <Archive className="mr-1.5 h-4 w-4 shrink-0" aria-hidden="true" />
                         {isBusy ? 'Archiving...' : 'Archive'}
                       </Button>
                       <Button
@@ -459,9 +459,9 @@ export function FamilyView() {
                         onClick={() => setDeletingProfile(member)}
                         aria-label={`Remove ${name}`}
                         disabled={isBusy}
-                        className="min-h-11 flex-1 text-not-covered-text hover:bg-not-covered-bg hover:text-not-covered-text sm:flex-none"
+                        className="min-h-11 px-3 text-not-covered-text hover:bg-not-covered-bg hover:text-not-covered-text"
                       >
-                        <Trash2 className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                        <Trash2 className="mr-1.5 h-4 w-4 shrink-0" aria-hidden="true" />
                         Remove
                       </Button>
                     </div>
@@ -515,17 +515,17 @@ export function FamilyView() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 sm:shrink-0">
+                  <div className="grid grid-cols-2 gap-1 sm:flex sm:shrink-0 sm:items-center sm:gap-1">
                     <Button
                       type="button"
-                      variant="outline"
+                      variant="ghost"
                       onClick={() => void handleArchiveToggle(member)}
                       aria-label={`Restore ${name}`}
                       disabled={isBusy}
-                      className="min-h-11 flex-1 sm:flex-none"
+                      className="min-h-11 px-3"
                     >
                       <ArchiveRestore
-                        className="mr-1.5 h-4 w-4"
+                        className="mr-1.5 h-4 w-4 shrink-0"
                         aria-hidden="true"
                       />
                       {isBusy ? 'Restoring...' : 'Restore'}
@@ -536,9 +536,9 @@ export function FamilyView() {
                       onClick={() => setDeletingProfile(member)}
                       aria-label={`Remove ${name}`}
                       disabled={isBusy}
-                      className="min-h-11 flex-1 text-not-covered-text hover:bg-not-covered-bg hover:text-not-covered-text sm:flex-none"
+                      className="min-h-11 px-3 text-not-covered-text hover:bg-not-covered-bg hover:text-not-covered-text"
                     >
-                      <Trash2 className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                      <Trash2 className="mr-1.5 h-4 w-4 shrink-0" aria-hidden="true" />
                       Remove
                     </Button>
                   </div>
