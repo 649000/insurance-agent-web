@@ -21,14 +21,13 @@ test.describe('Landing Page & Dashboard Smoke', () => {
       page.getByRole('link', { name: 'Read Your Policies' }).first(),
     ).toBeVisible();
     await expect(
-      page.getByRole('link', { name: 'Sign In' }),
+      page.getByRole('link', { name: 'Sign In', exact: true }),
     ).toBeVisible();
   });
 
   test('landing page has zero horizontal scrolling on mobile viewport', async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/');
 
     const hasHorizontalScroll = await page.evaluate(() => {
@@ -62,7 +61,6 @@ test.describe('Landing Page & Dashboard Smoke', () => {
   test('dashboard enforces mobile-first responsive constraints without horizontal scrolling', async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/dashboard');
 
     const hasHorizontalScroll = await page.evaluate(() => {

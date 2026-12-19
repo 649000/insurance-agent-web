@@ -209,11 +209,11 @@ jobs:
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ steps.playwright-version.outputs.version }}
+          key: ${{ runner.os }}-playwright-chromium-webkit-${{ steps.playwright-version.outputs.version }}
 
       - name: Install Playwright Browsers
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm --filter @insurance-agent/web exec playwright install --with-deps chromium
+        run: pnpm --filter @insurance-agent/web exec playwright install --with-deps chromium webkit
 
       - name: Run E2E Smoke Tests
         run: pnpm --filter @insurance-agent/web test:e2e
