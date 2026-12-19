@@ -281,8 +281,7 @@ export function ProfileSettingsView() {
           <CardHeader>
             <CardTitle className="text-lg">Personal Information</CardTitle>
             <CardDescription>
-              Used to personalise your portfolio. We never collect or store
-              NRIC/FIN numbers.
+              Used to personalise your portfolio.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">

@@ -8,7 +8,6 @@ import {
   Plus,
   Settings,
   Trash2,
-  Users,
   X,
 } from 'lucide-react';
 import {
@@ -22,15 +21,10 @@ import {
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PrivacyIndicator } from '@/components/ui/privacy-indicator';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import { useAuth } from '@/features/auth/hooks/auth-context';
 import {
@@ -235,28 +229,30 @@ export function FamilyView() {
 
   if (authLoading || !user) {
     return (
-      <div className="mx-auto max-w-2xl space-y-4">
-        <div className="h-8 w-40 animate-pulse rounded-md bg-muted" />
-        <div className="h-28 animate-pulse rounded-xl bg-muted" />
-        <div className="h-28 animate-pulse rounded-xl bg-muted" />
+      <div className="space-y-6">
+        <div className="h-9 w-40 animate-pulse rounded-lg bg-primary-subtle" />
+        <div className="h-64 animate-pulse rounded-lg border border-border bg-surface-raised" />
       </div>
     );
   }
 
   const selfProfile = profiles.find((p) => p.relationship === 'SELF') ?? null;
   const dependants = profiles.filter((p) => p.relationship !== 'SELF');
+  const totalPolicies = profiles.reduce(
+    (sum, item) => sum + (policyCounts[item.id] ?? 0),
+    0,
+  );
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2">
-            <Users className="h-6 w-6 text-primary" aria-hidden="true" />
-            <h1 className="text-2xl font-bold tracking-tight">Family</h1>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Track policies for yourself and the people you look after. Only a
-            nickname is needed — no legal full names or NRIC/FIN numbers.
+    <div className="space-y-6 sm:space-y-7">
+      {/* Page Header — OpenDesign single-sheet alignment */}
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
+          <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-text sm:text-[32px]">
+            Family
+          </h1>
+          <p className="text-base text-text-muted">
+            People whose policies you track.
           </p>
         </div>
 
@@ -268,7 +264,40 @@ export function FamilyView() {
           <Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
           Add family member
         </Button>
-      </div>
+      </header>
+
+      {/* Inline summary strip — matches dashboard-view rhythm */}
+      {!loading && profiles.length > 0 && (
+        <section
+          aria-label="Family summary"
+          className="grid grid-cols-2 divide-x divide-border rounded-lg border border-border bg-surface-raised py-3.5 sm:grid-cols-3"
+        >
+          <div className="px-4 sm:px-5">
+            <span className="block text-xs font-semibold uppercase tracking-wide text-text-muted">
+              People
+            </span>
+            <span className="mt-0.5 block text-2xl font-semibold tabular-nums text-text">
+              {profiles.length}
+            </span>
+          </div>
+          <div className="px-4 sm:px-5">
+            <span className="block text-xs font-semibold uppercase tracking-wide text-text-muted">
+              Dependants
+            </span>
+            <span className="mt-0.5 block text-2xl font-semibold tabular-nums text-text">
+              {dependants.length}
+            </span>
+          </div>
+          <div className="col-span-2 border-t border-border px-4 pt-3 sm:col-span-1 sm:border-t-0 sm:px-5 sm:pt-0">
+            <span className="block text-xs font-semibold uppercase tracking-wide text-text-muted">
+              Active Policies
+            </span>
+            <span className="mt-0.5 block text-2xl font-semibold tabular-nums text-text">
+              {totalPolicies}
+            </span>
+          </div>
+        </section>
+      )}
 
       {error && (
         <Alert variant="destructive">
@@ -276,132 +305,129 @@ export function FamilyView() {
         </Alert>
       )}
 
+      {/* OpenDesign flat ledger list */}
       {loading ? (
-        <div className="space-y-3">
-          <div className="h-24 animate-pulse rounded-xl bg-muted" />
-          <div className="h-24 animate-pulse rounded-xl bg-muted" />
+        <div className="divide-y divide-border rounded-lg border border-border bg-surface-raised">
+          <div className="h-[76px] animate-pulse px-4 py-4 sm:px-6" />
+          <div className="h-[76px] animate-pulse px-4 py-4 sm:px-6" />
+          <div className="h-[76px] animate-pulse px-4 py-4 sm:px-6" />
         </div>
       ) : (
-        <div className="space-y-4">
+        <section
+          aria-label="Family members"
+          className="rounded-lg border border-border bg-surface-raised"
+        >
+          {/* Primary account holder row */}
           {selfProfile && (
-            <Card>
-              <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex min-w-0 items-center gap-3.5">
-                  <UserAvatar
-                    name={getDisplayName(selfProfile)}
-                    avatarUrl={selfProfile.avatarUrl ?? user.photoURL}
-                    size="md"
-                  />
-                  <div className="min-w-0 space-y-0.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="truncate text-base font-semibold text-text">
-                        {getDisplayName(selfProfile)}
-                      </span>
-                      <Badge variant="secondary">You</Badge>
-                    </div>
-                    <p className="text-xs text-text-muted">
-                      {formatPolicyCount(policyCounts[selfProfile.id] ?? 0)}
-                      {selfProfile.dateOfBirth
-                        ? ` · Born ${formatSgDate(selfProfile.dateOfBirth)}`
-                        : ''}
-                    </p>
+            <div className="flex flex-col gap-3 border-b border-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5">
+              <div className="flex min-w-0 items-center gap-3.5">
+                <UserAvatar
+                  name={getDisplayName(selfProfile)}
+                  avatarUrl={selfProfile.avatarUrl ?? user.photoURL}
+                  size="md"
+                />
+                <div className="min-w-0 space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="truncate text-base font-semibold leading-snug text-text">
+                      {getDisplayName(selfProfile)}
+                    </span>
+                    <Badge variant="info">You</Badge>
                   </div>
+                  <p className="text-sm tabular-nums text-text-muted">
+                    {formatPolicyCount(policyCounts[selfProfile.id] ?? 0)}
+                    {selfProfile.dateOfBirth
+                      ? ` · Born ${formatSgDate(selfProfile.dateOfBirth)}`
+                      : ''}
+                  </p>
                 </div>
+              </div>
 
-                <Link
-                  href="/settings"
-                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border-strong bg-surface-raised px-3.5 py-2 text-sm font-semibold text-text no-underline transition-colors hover:border-primary hover:bg-primary-subtle hover:text-primary"
-                >
-                  <Settings className="h-4 w-4" aria-hidden="true" />
-                  <span>Edit in Settings</span>
-                </Link>
-              </CardContent>
-            </Card>
+              <Link
+                href="/settings"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-border-strong bg-surface-raised px-3.5 py-2 text-sm font-semibold text-text no-underline transition-colors hover:border-primary hover:bg-primary-subtle hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                <Settings className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Edit in Settings</span>
+              </Link>
+            </div>
           )}
 
+          {/* Dependant rows */}
           {dependants.length === 0 ? (
-            <Card>
-              <CardHeader className="text-center">
-                <CardTitle className="text-base">
-                  No family members added yet
-                </CardTitle>
-                <CardDescription>
-                  Add a spouse, child, parent, or dependant using just a
-                  nickname to organise their policies separately.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="flex justify-center pb-6">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={openAddDialog}
-                  className="min-h-11"
-                >
-                  <Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
-                  Add your first member
-                </Button>
-              </CardContent>
-            </Card>
+            <div className="p-4 sm:p-6">
+              <EmptyState
+                message="No family members added yet. Add a spouse, child, parent, or dependant to organise their policies."
+                actionLabel="Add your first member"
+                onAction={openAddDialog}
+              />
+            </div>
           ) : (
-            <div className="space-y-3">
+            <ul className="divide-y divide-border">
               {dependants.map((member) => {
                 const name = getDisplayName(member);
                 const count = policyCounts[member.id] ?? 0;
 
                 return (
-                  <Card key={member.id}>
-                    <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="flex min-w-0 items-center gap-3.5">
-                        <UserAvatar name={name} size="md" />
-                        <div className="min-w-0 space-y-0.5">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="truncate text-base font-semibold text-text">
-                              {name}
-                            </span>
-                            <Badge variant="outline">
-                              {RELATIONSHIP_LABELS[member.relationship]}
-                            </Badge>
-                          </div>
-                          <p className="text-xs text-text-muted">
-                            {formatPolicyCount(count)}
-                            {member.dateOfBirth
-                              ? ` · Born ${formatSgDate(member.dateOfBirth)}`
-                              : ''}
-                          </p>
+                  <li
+                    key={member.id}
+                    className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5"
+                  >
+                    <div className="flex min-w-0 items-center gap-3.5">
+                      <UserAvatar name={name} size="md" />
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="truncate text-base font-semibold leading-snug text-text">
+                            {name}
+                          </span>
+                          <Badge variant="outline">
+                            {RELATIONSHIP_LABELS[member.relationship]}
+                          </Badge>
                         </div>
+                        <p className="text-sm tabular-nums text-text-muted">
+                          {formatPolicyCount(count)}
+                          {member.dateOfBirth
+                            ? ` · Born ${formatSgDate(member.dateOfBirth)}`
+                            : ''}
+                        </p>
                       </div>
+                    </div>
 
-                      <div className="flex items-center gap-2">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={() => openEditDialog(member)}
-                          aria-label={`Edit ${name}`}
-                          className="min-h-11 flex-1 sm:flex-none"
-                        >
-                          <Pencil className="mr-1.5 h-4 w-4" aria-hidden="true" />
-                          Edit
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={() => setDeletingProfile(member)}
-                          aria-label={`Remove ${name}`}
-                          className="min-h-11 flex-1 border-not-covered-edge/40 text-not-covered-text hover:bg-not-covered-bg hover:text-not-covered-text sm:flex-none"
-                        >
-                          <Trash2 className="mr-1.5 h-4 w-4" aria-hidden="true" />
-                          Remove
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
+                    <div className="flex items-center gap-2 sm:shrink-0">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => openEditDialog(member)}
+                        aria-label={`Edit ${name}`}
+                        className="min-h-11 flex-1 sm:flex-none"
+                      >
+                        <Pencil className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                        Edit
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        onClick={() => setDeletingProfile(member)}
+                        aria-label={`Remove ${name}`}
+                        className="min-h-11 flex-1 text-not-covered-text hover:bg-not-covered-bg hover:text-not-covered-text sm:flex-none"
+                      >
+                        <Trash2 className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                        Remove
+                      </Button>
+                    </div>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
-        </div>
+        </section>
       )}
 
+      {/* Privacy footer — matches OpenDesign dashboard-view */}
+      <footer className="pt-1">
+        <PrivacyIndicator settingsHref="/settings" />
+      </footer>
+
+      {/* Add / Edit Dialog */}
       {dialogOpen && (
         <div
           role="dialog"
@@ -409,8 +435,8 @@ export function FamilyView() {
           aria-labelledby="family-dialog-title"
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4"
         >
-          <div className="w-full max-w-md rounded-t-2xl border border-border bg-surface-raised p-6 shadow-xl sm:rounded-xl">
-            <div className="flex items-center justify-between gap-2 pb-4">
+          <div className="w-full max-w-md rounded-t-xl border border-border bg-surface-raised p-5 shadow-xl sm:rounded-lg sm:p-6">
+            <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
               <h2
                 id="family-dialog-title"
                 className="text-lg font-semibold text-text"
@@ -421,14 +447,14 @@ export function FamilyView() {
                 type="button"
                 onClick={() => setDialogOpen(false)}
                 aria-label="Close dialog"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-text-muted hover:bg-primary-subtle hover:text-text"
+                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-primary-subtle hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveMember} noValidate className="space-y-4">
-              <div className="space-y-2">
+            <form onSubmit={handleSaveMember} noValidate className="mt-4 space-y-4">
+              <div className="space-y-1.5">
                 <Label htmlFor="member-nickname">Nickname</Label>
                 <Input
                   id="member-nickname"
@@ -441,18 +467,14 @@ export function FamilyView() {
                   disabled={submitting}
                   className="min-h-11"
                 />
-                {fieldErrors.nickname ? (
+                {fieldErrors.nickname && (
                   <p role="alert" className="text-xs text-not-covered-text">
                     {fieldErrors.nickname}
-                  </p>
-                ) : (
-                  <p className="text-xs text-text-muted">
-                    No legal full name needed — just a label you recognise.
                   </p>
                 )}
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="member-relationship">Relationship</Label>
                 <select
                   id="member-relationship"
@@ -462,7 +484,7 @@ export function FamilyView() {
                     setRelationship(e.target.value as DependentRelationship)
                   }
                   disabled={submitting}
-                  className="flex min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex min-h-11 w-full rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-base text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:border-dashed"
                 >
                   {DEPENDENT_RELATIONSHIPS.map((option) => (
                     <option key={option} value={option}>
@@ -472,12 +494,10 @@ export function FamilyView() {
                 </select>
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="member-dob">
                   Birthday{' '}
-                  <span className="font-normal text-muted-foreground">
-                    (optional)
-                  </span>
+                  <span className="font-normal text-text-muted">(optional)</span>
                 </Label>
                 <Input
                   id="member-dob"
@@ -487,7 +507,7 @@ export function FamilyView() {
                   onChange={(e) => setDateOfBirth(e.target.value)}
                   aria-invalid={Boolean(fieldErrors.dateOfBirth)}
                   disabled={submitting}
-                  className="min-h-11"
+                  className="min-h-11 tabular-nums"
                 />
                 {fieldErrors.dateOfBirth ? (
                   <p role="alert" className="text-xs text-not-covered-text">
@@ -501,7 +521,7 @@ export function FamilyView() {
                 )}
               </div>
 
-              <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+              <div className="flex flex-col-reverse gap-2 border-t border-border pt-4 sm:flex-row sm:justify-end">
                 <Button
                   type="button"
                   variant="outline"
@@ -528,6 +548,7 @@ export function FamilyView() {
         </div>
       )}
 
+      {/* Delete confirmation dialog */}
       {deletingProfile && (
         <div
           role="dialog"
@@ -535,7 +556,7 @@ export function FamilyView() {
           aria-labelledby="delete-member-title"
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4"
         >
-          <div className="w-full max-w-md rounded-t-2xl border border-border bg-surface-raised p-6 shadow-xl sm:rounded-xl">
+          <div className="w-full max-w-md rounded-t-xl border border-border bg-surface-raised p-5 shadow-xl sm:rounded-lg sm:p-6">
             <h2
               id="delete-member-title"
               className="text-lg font-semibold text-text"
@@ -547,7 +568,7 @@ export function FamilyView() {
                 ? `This will also delete ${formatPolicyCount(policyCounts[deletingProfile.id] ?? 0)} linked to this profile. This action cannot be undone.`
                 : 'This profile will be permanently removed from your family list.'}
             </p>
-            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <div className="mt-5 flex flex-col-reverse gap-2 border-t border-border pt-4 sm:flex-row sm:justify-end">
               <Button
                 type="button"
                 variant="outline"
