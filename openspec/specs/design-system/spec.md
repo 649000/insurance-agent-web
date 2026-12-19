@@ -40,22 +40,23 @@ The application SHALL load `Inter` (weights 400 and 600, with tabular figures fo
 - **AND** policy numbers render in `JetBrains Mono`
 
 ### Requirement: Mobile-first responsive navigation shell
-The application shell SHALL constrain desktop content to a `960px` maximum width, provide a bottom tab bar on mobile viewports (`Ask`, `Policies`, `Family`, `Settings`), provide a left sidebar on desktop viewports, and ensure zero horizontal overflow.
+The application shell SHALL constrain desktop content to a `960px` maximum width, provide a sticky topbar with brand lockup, horizontal underline navigation (`Ask`, `Policies`, `Settings`), theme toggle, and account menu on desktop viewports (`>= 1024px`), provide a fixed bottom 3-tab bar (`Ask`, `Policies`, `Settings`) on mobile viewports (`< 1024px`), and ensure zero horizontal overflow.
 
 #### Scenario: Mobile viewport renders bottom navigation
-- **WHEN** the application is viewed on a mobile viewport (`< 640px` / `< 1024px` breakpoint)
-- **THEN** navigation renders as a fixed bottom tab bar with `Ask`, `Policies`, `Family`, and `Settings` destinations
+- **WHEN** the authenticated application shell is viewed on a mobile viewport (`< 1024px`)
+- **THEN** navigation renders as a fixed bottom tab bar with `Ask`, `Policies`, and `Settings` destinations
+- **AND** the active destination displays a top indicator accent line
 - **AND** there is zero horizontal scrolling
 
-#### Scenario: Desktop viewport renders left sidebar
-- **WHEN** the application is viewed on a desktop viewport (`>= 1024px`)
-- **THEN** navigation renders as a persistent left sidebar alongside the `960px` max-width main content area
+#### Scenario: Desktop viewport renders topbar navigation
+- **WHEN** the authenticated application shell is viewed on a desktop viewport (`>= 1024px`)
+- **THEN** navigation renders as horizontal underline tabs (`Ask`, `Policies`, `Settings`) inside the sticky topbar alongside the `960px` max-width main content area
 
 ### Requirement: Home screen information hierarchy and core primitives
-The home view SHALL present content in the design system order—Ask Bar first, expiring-soon items, policies list—with a one-tap emergency claim entry point, and SHALL provide reusable `ExpiryBadge`, `ExclusionCallout`, `PrivacyIndicator`, and `EmptyState` primitives.
+The dashboard view SHALL present content in the OpenDesign single-sheet order—page header, Ask Bar with scalable profile pill switching (up to 4 inline avatar pills with a searchable overflow modal picker when more profiles exist), inline 3-column summary strip (`Active`, `Expiring Soon`, `Lapsed`), Expiry Watch policy ledger, and privacy footer—and SHALL provide reusable `ExpiryBadge`, `ExclusionCallout`, `PrivacyIndicator`, and `EmptyState` primitives.
 
 #### Scenario: Exclusions remain visible without collapsing
-- **WHEN** policy exclusions are displayed using `ExclusionCallout`
+- **WHEN** policy exclusions are displayed using `ExclusionCallout` inside an answer or policy detail dialog
 - **THEN** exclusions are rendered immediately visible with a `4px` left border in the `not-covered` edge colour and are never hidden inside a collapsed accordion
 
 #### Scenario: Expiry badge reflects days remaining
