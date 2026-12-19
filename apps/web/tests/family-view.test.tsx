@@ -8,6 +8,8 @@ const mockGetPolicyCounts = vi.fn();
 const mockCreateFamilyMember = vi.fn();
 const mockUpdateFamilyMember = vi.fn();
 const mockDeleteFamilyMember = vi.fn();
+const mockArchiveFamilyMember = vi.fn();
+const mockUnarchiveFamilyMember = vi.fn();
 
 const mockUser = {
   uid: 'uid-1',
@@ -34,6 +36,8 @@ vi.mock('@/features/family/services/family-service', () => ({
   createFamilyMember: (...args: unknown[]) => mockCreateFamilyMember(...args),
   updateFamilyMember: (...args: unknown[]) => mockUpdateFamilyMember(...args),
   deleteFamilyMember: (...args: unknown[]) => mockDeleteFamilyMember(...args),
+  archiveFamilyMember: (...args: unknown[]) => mockArchiveFamilyMember(...args),
+  unarchiveFamilyMember: (...args: unknown[]) => mockUnarchiveFamilyMember(...args),
 }));
 
 import { FamilyView } from '@/features/family/components/family-view';
@@ -159,5 +163,43 @@ describe('FamilyView', () => {
       );
     });
     expect(screen.queryByText('Maya')).not.toBeInTheDocument();
+  });
+
+  it('archives a dependant and restores them from the Archived section', async () => {
+    const archivedChild: Profile = {
+      ...childProfile,
+      archivedAt: '2026-12-19T19:00:00.000Z',
+    };
+    mockArchiveFamilyMember.mockResolvedValueOnce(archivedChild);
+    mockUnarchiveFamilyMember.mockResolvedValueOnce({
+      ...childProfile,
+      archivedAt: null,
+    });
+
+    render(<FamilyView />);
+    await screen.findByText('Maya');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Archive Maya' }));
+
+    await waitFor(() => {
+      expect(mockArchiveFamilyMember).toHaveBeenCalledWith(
+        childProfile.id,
+        'uid-1',
+        'token-1',
+      );
+    });
+    expect(await screen.findByText('Archived (1)')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('Archived (1)'));
+    fireEvent.click(screen.getByRole('button', { name: 'Restore Maya' }));
+
+    await waitFor(() => {
+      expect(mockUnarchiveFamilyMember).toHaveBeenCalledWith(
+        childProfile.id,
+        'uid-1',
+        'token-1',
+      );
+    });
+    expect(screen.queryByText('Archived (1)')).not.toBeInTheDocument();
   });
 });

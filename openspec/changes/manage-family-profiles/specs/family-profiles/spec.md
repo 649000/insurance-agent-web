@@ -43,3 +43,14 @@ The system SHALL require explicit confirmation before deleting a family member p
 #### Scenario: Cancelling deletion
 - **WHEN** a user clicks **Remove** and cancels inside the confirmation dialog
 - **THEN** no profile is deleted and the list remains unchanged
+
+### Requirement: Archiving and Restoring Family Members
+The system SHALL allow users to softly archive and restore dependent family member profiles via an `archived_at` timestamp, preserving linked policies while removing archived members from active counts and the active list.
+
+#### Scenario: Archiving a family member
+- **WHEN** a user clicks **Archive** on an active dependant profile
+- **THEN** the system sets `archived_at` on the profile (guarded against `SELF`), removes the member from active counts and the active list, and shows them under a collapsible **Archived (N)** section
+
+#### Scenario: Restoring an archived family member
+- **WHEN** a user expands **Archived (N)** and clicks **Restore** on an archived dependant profile
+- **THEN** the system clears `archived_at` and returns the member and their policy count to the active list and summary strip

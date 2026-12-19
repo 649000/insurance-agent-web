@@ -267,11 +267,6 @@ export function ProfileSettingsView() {
             <CardDescription className="truncate">
               {user.email || 'Signed-in account'}
             </CardDescription>
-            <p className="text-xs text-muted-foreground">
-              {avatarUrl
-                ? 'Using your linked account photo. Falls back to initials if unavailable.'
-                : 'Circular initials are created automatically when no photo is set.'}
-            </p>
           </div>
         </CardHeader>
       </Card>
@@ -483,11 +478,11 @@ export function ProfileSettingsView() {
           </CardContent>
         </Card>
 
-        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <div className="flex">
           <Button
             type="submit"
             disabled={profileLoading || saving}
-            className="min-h-11 w-full sm:w-auto"
+            className="w-full sm:w-auto min-h-11"
           >
             {saving ? 'Saving changes...' : 'Save Preferences'}
           </Button>

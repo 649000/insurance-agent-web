@@ -4,6 +4,9 @@ import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
+  Archive,
+  ArchiveRestore,
+  ChevronDown,
   Pencil,
   Plus,
   Settings,
@@ -24,14 +27,15 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { PrivacyIndicator } from '@/components/ui/privacy-indicator';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import { useAuth } from '@/features/auth/hooks/auth-context';
 import {
+  archiveFamilyMember,
   createFamilyMember,
   deleteFamilyMember,
   getPolicyCountsByProfile,
   listFamilyProfiles,
+  unarchiveFamilyMember,
   updateFamilyMember,
 } from '@/features/family/services/family-service';
 
@@ -82,6 +86,7 @@ export function FamilyView() {
     null,
   );
   const [deleting, setDeleting] = React.useState(false);
+  const [archivingId, setArchivingId] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     if (!authLoading && !user) {
@@ -204,6 +209,32 @@ export function FamilyView() {
     }
   };
 
+  const handleArchiveToggle = async (member: Profile) => {
+    if (!user) return;
+    setArchivingId(member.id);
+    setError(null);
+
+    try {
+      const token = await user.getIdToken();
+      const updated = member.archivedAt
+        ? await unarchiveFamilyMember(member.id, user.uid, token)
+        : await archiveFamilyMember(member.id, user.uid, token);
+      setProfiles((prev) =>
+        prev.map((item) => (item.id === updated.id ? updated : item)),
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : member.archivedAt
+            ? 'Unable to restore family member right now.'
+            : 'Unable to archive family member right now.',
+      );
+    } finally {
+      setArchivingId(null);
+    }
+  };
+
   const handleConfirmDelete = async () => {
     if (!user || !deletingProfile) return;
     setDeleting(true);
@@ -237,11 +268,17 @@ export function FamilyView() {
   }
 
   const selfProfile = profiles.find((p) => p.relationship === 'SELF') ?? null;
-  const dependants = profiles.filter((p) => p.relationship !== 'SELF');
-  const totalPolicies = profiles.reduce(
-    (sum, item) => sum + (policyCounts[item.id] ?? 0),
-    0,
+  const activeDependants = profiles.filter(
+    (p) => p.relationship !== 'SELF' && !p.archivedAt,
   );
+  const archivedDependants = profiles.filter(
+    (p) => p.relationship !== 'SELF' && Boolean(p.archivedAt),
+  );
+  const activeProfilesCount = (selfProfile ? 1 : 0) + activeDependants.length;
+  const totalPolicies = [
+    ...(selfProfile ? [selfProfile] : []),
+    ...activeDependants,
+  ].reduce((sum, item) => sum + (policyCounts[item.id] ?? 0), 0);
 
   return (
     <div className="space-y-6 sm:space-y-7">
@@ -277,7 +314,7 @@ export function FamilyView() {
               People
             </span>
             <span className="mt-0.5 block text-2xl font-semibold tabular-nums text-text">
-              {profiles.length}
+              {activeProfilesCount}
             </span>
           </div>
           <div className="px-4 sm:px-5">
@@ -285,7 +322,7 @@ export function FamilyView() {
               Dependants
             </span>
             <span className="mt-0.5 block text-2xl font-semibold tabular-nums text-text">
-              {dependants.length}
+              {activeDependants.length}
             </span>
           </div>
           <div className="col-span-2 border-t border-border px-4 pt-3 sm:col-span-1 sm:border-t-0 sm:px-5 sm:pt-0">
@@ -353,19 +390,20 @@ export function FamilyView() {
           )}
 
           {/* Dependant rows */}
-          {dependants.length === 0 ? (
+          {activeDependants.length === 0 ? (
             <div className="p-4 sm:p-6">
               <EmptyState
-                message="No family members added yet. Add a spouse, child, parent, or dependant to organise their policies."
+                message="No active family members. Add a spouse, child, parent, or dependant to organise their policies."
                 actionLabel="Add your first member"
                 onAction={openAddDialog}
               />
             </div>
           ) : (
             <ul className="divide-y divide-border">
-              {dependants.map((member) => {
+              {activeDependants.map((member) => {
                 const name = getDisplayName(member);
                 const count = policyCounts[member.id] ?? 0;
+                const isBusy = archivingId === member.id;
 
                 return (
                   <li
@@ -392,12 +430,13 @@ export function FamilyView() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 sm:shrink-0">
+                    <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
                       <Button
                         type="button"
                         variant="outline"
                         onClick={() => openEditDialog(member)}
                         aria-label={`Edit ${name}`}
+                        disabled={isBusy}
                         className="min-h-11 flex-1 sm:flex-none"
                       >
                         <Pencil className="mr-1.5 h-4 w-4" aria-hidden="true" />
@@ -406,8 +445,20 @@ export function FamilyView() {
                       <Button
                         type="button"
                         variant="ghost"
+                        onClick={() => void handleArchiveToggle(member)}
+                        aria-label={`Archive ${name}`}
+                        disabled={isBusy}
+                        className="min-h-11 flex-1 sm:flex-none"
+                      >
+                        <Archive className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                        {isBusy ? 'Archiving...' : 'Archive'}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
                         onClick={() => setDeletingProfile(member)}
                         aria-label={`Remove ${name}`}
+                        disabled={isBusy}
                         className="min-h-11 flex-1 text-not-covered-text hover:bg-not-covered-bg hover:text-not-covered-text sm:flex-none"
                       >
                         <Trash2 className="mr-1.5 h-4 w-4" aria-hidden="true" />
@@ -422,10 +473,81 @@ export function FamilyView() {
         </section>
       )}
 
-      {/* Privacy footer — matches OpenDesign dashboard-view */}
-      <footer className="pt-1">
-        <PrivacyIndicator settingsHref="/settings" />
-      </footer>
+      {/* Archived members — reversible, preserves linked policies */}
+      {!loading && archivedDependants.length > 0 && (
+        <details className="group rounded-lg border border-border bg-surface-raised">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 py-3.5 text-sm font-semibold text-text-muted transition-colors hover:text-text sm:px-6 [&::-webkit-details-marker]:hidden">
+            <span>Archived ({archivedDependants.length})</span>
+            <ChevronDown
+              className="h-4 w-4 transition-transform group-open:rotate-180"
+              aria-hidden="true"
+            />
+          </summary>
+          <ul className="divide-y divide-border border-t border-border">
+            {archivedDependants.map((member) => {
+              const name = getDisplayName(member);
+              const count = policyCounts[member.id] ?? 0;
+              const isBusy = archivingId === member.id;
+
+              return (
+                <li
+                  key={member.id}
+                  className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5"
+                >
+                  <div className="flex min-w-0 items-center gap-3.5">
+                    <UserAvatar name={name} size="md" />
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="truncate text-base font-semibold leading-snug text-text">
+                          {name}
+                        </span>
+                        <Badge variant="outline">
+                          {RELATIONSHIP_LABELS[member.relationship]}
+                        </Badge>
+                        <Badge variant="secondary">Archived</Badge>
+                      </div>
+                      <p className="text-sm tabular-nums text-text-muted">
+                        {formatPolicyCount(count)}
+                        {member.dateOfBirth
+                          ? ` · Born ${formatSgDate(member.dateOfBirth)}`
+                          : ''}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 sm:shrink-0">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => void handleArchiveToggle(member)}
+                      aria-label={`Restore ${name}`}
+                      disabled={isBusy}
+                      className="min-h-11 flex-1 sm:flex-none"
+                    >
+                      <ArchiveRestore
+                        className="mr-1.5 h-4 w-4"
+                        aria-hidden="true"
+                      />
+                      {isBusy ? 'Restoring...' : 'Restore'}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => setDeletingProfile(member)}
+                      aria-label={`Remove ${name}`}
+                      disabled={isBusy}
+                      className="min-h-11 flex-1 text-not-covered-text hover:bg-not-covered-bg hover:text-not-covered-text sm:flex-none"
+                    >
+                      <Trash2 className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                      Remove
+                    </Button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      )}
 
       {/* Add / Edit Dialog */}
       {dialogOpen && (

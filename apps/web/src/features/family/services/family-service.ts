@@ -10,7 +10,7 @@ import {
 import { getSupabaseClient } from '@/lib/supabase';
 
 const PROFILE_SELECT_COLUMNS =
-  'id, user_id, parent_id, relationship, full_name, preferred_name, date_of_birth, gender, smoking_status, unit_system, theme_preference, avatar_url, created_at, updated_at';
+  'id, user_id, parent_id, relationship, full_name, preferred_name, date_of_birth, gender, smoking_status, unit_system, theme_preference, avatar_url, archived_at, created_at, updated_at';
 
 /**
  * Lists all profiles belonging to the authenticated user (SELF and dependants).
@@ -120,6 +120,63 @@ export async function updateFamilyMember(
 
   if (error) {
     throw new Error(`Unable to update family member: ${error.message}`);
+  }
+
+  return mapRowToProfile(data as ProfileRow);
+}
+
+/**
+ * Soft-archives a dependent family member profile while preserving linked policies.
+ * Never archives SELF profiles.
+ */
+export async function archiveFamilyMember(
+  profileId: string,
+  userId: string,
+  firebaseToken: string,
+): Promise<Profile> {
+  const supabase = getSupabaseClient(firebaseToken);
+
+  const { data, error } = await supabase
+    .from('profiles')
+    .update({
+      archived_at: new Date().toISOString(),
+    })
+    .eq('id', profileId)
+    .eq('parent_id', userId)
+    .neq('relationship', 'SELF')
+    .select(PROFILE_SELECT_COLUMNS)
+    .single();
+
+  if (error) {
+    throw new Error(`Unable to archive family member: ${error.message}`);
+  }
+
+  return mapRowToProfile(data as ProfileRow);
+}
+
+/**
+ * Restores an archived dependent family member profile back to active status.
+ */
+export async function unarchiveFamilyMember(
+  profileId: string,
+  userId: string,
+  firebaseToken: string,
+): Promise<Profile> {
+  const supabase = getSupabaseClient(firebaseToken);
+
+  const { data, error } = await supabase
+    .from('profiles')
+    .update({
+      archived_at: null,
+    })
+    .eq('id', profileId)
+    .eq('parent_id', userId)
+    .neq('relationship', 'SELF')
+    .select(PROFILE_SELECT_COLUMNS)
+    .single();
+
+  if (error) {
+    throw new Error(`Unable to restore family member: ${error.message}`);
   }
 
   return mapRowToProfile(data as ProfileRow);

@@ -48,6 +48,7 @@ const baseRow: ProfileRow = {
   unit_system: 'METRIC',
   theme_preference: 'DARK',
   avatar_url: null,
+  archived_at: null,
   created_at: '2026-01-01T00:00:00.000Z',
   updated_at: '2026-01-01T00:00:00.000Z',
 };

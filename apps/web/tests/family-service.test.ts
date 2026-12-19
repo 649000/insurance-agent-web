@@ -45,9 +45,11 @@ vi.mock('@/lib/supabase', () => ({
 }));
 
 import {
+  archiveFamilyMember,
   createFamilyMember,
   deleteFamilyMember,
   listFamilyProfiles,
+  unarchiveFamilyMember,
   updateFamilyMember,
 } from '@/features/family/services/family-service';
 
@@ -64,6 +66,7 @@ const childRow: ProfileRow = {
   unit_system: 'METRIC',
   theme_preference: 'SYSTEM',
   avatar_url: null,
+  archived_at: null,
   created_at: '2026-01-01T00:00:00.000Z',
   updated_at: '2026-01-01T00:00:00.000Z',
 };
@@ -122,6 +125,27 @@ describe('family-service', () => {
     });
     expect(mockNeq).toHaveBeenCalledWith('relationship', 'SELF');
     expect(updated.fullName).toBe('Maya Jr');
+  });
+
+  it('archives and restores a dependent profile without touching SELF rows', async () => {
+    mockSingle.mockResolvedValueOnce({
+      data: { ...childRow, archived_at: '2026-12-19T19:00:00.000Z' },
+      error: null,
+    });
+    const archived = await archiveFamilyMember(childRow.id, 'uid-1', 'token-abc');
+    expect(mockUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ archived_at: expect.any(String) }),
+    );
+    expect(mockNeq).toHaveBeenCalledWith('relationship', 'SELF');
+    expect(archived.archivedAt).toBeTruthy();
+
+    mockSingle.mockResolvedValueOnce({
+      data: { ...childRow, archived_at: null },
+      error: null,
+    });
+    const restored = await unarchiveFamilyMember(childRow.id, 'uid-1', 'token-abc');
+    expect(mockUpdate).toHaveBeenCalledWith({ archived_at: null });
+    expect(restored.archivedAt).toBeNull();
   });
 
   it('guards deleteFamilyMember against deleting SELF profiles', async () => {

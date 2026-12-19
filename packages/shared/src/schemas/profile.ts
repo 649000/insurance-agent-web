@@ -50,6 +50,7 @@ export const ProfileSchema = z.object({
   unitSystem: z.enum(UNIT_SYSTEMS).default('METRIC'),
   themePreference: z.enum(THEME_PREFERENCES).default('SYSTEM'),
   avatarUrl: z.string().url().optional().nullable(),
+  archivedAt: z.string().datetime().optional().nullable(),
   createdAt: z.string().datetime().optional(),
   updatedAt: z.string().datetime().optional(),
 });

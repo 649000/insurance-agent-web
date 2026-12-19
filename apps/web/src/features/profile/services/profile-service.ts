@@ -22,6 +22,7 @@ export interface ProfileRow {
   unit_system: UnitSystem | null;
   theme_preference: ThemePreference | null;
   avatar_url: string | null;
+  archived_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -35,7 +36,7 @@ export interface AuthProfileSeed {
 }
 
 const PROFILE_SELECT_COLUMNS =
-  'id, user_id, parent_id, relationship, full_name, preferred_name, date_of_birth, gender, smoking_status, unit_system, theme_preference, avatar_url, created_at, updated_at';
+  'id, user_id, parent_id, relationship, full_name, preferred_name, date_of_birth, gender, smoking_status, unit_system, theme_preference, avatar_url, archived_at, created_at, updated_at';
 
 export function mapRowToProfile(row: ProfileRow): Profile {
   return {
@@ -51,6 +52,7 @@ export function mapRowToProfile(row: ProfileRow): Profile {
     unitSystem: row.unit_system ?? 'METRIC',
     themePreference: row.theme_preference ?? 'SYSTEM',
     avatarUrl: row.avatar_url,
+    archivedAt: row.archived_at,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
