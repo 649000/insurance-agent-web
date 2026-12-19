@@ -34,6 +34,11 @@ const NAV_ITEMS: NavItem[] = [
     matchPaths: [],
   },
   {
+    label: 'Family',
+    href: '/family',
+    matchPaths: ['/family'],
+  },
+  {
     label: 'Settings',
     href: '/settings',
     matchPaths: ['/settings', '/settings/security'],
@@ -59,7 +64,7 @@ function normalizePathname(pathname: string): string {
 /**
  * Responsive OpenDesign application shell with sticky topbar (brand lockup,
  * horizontal underline navigation, theme toggle, and account menu), fixed
- * 3-tab mobile bottom bar, and 960px max content width. Bypassed on public
+ * 4-tab mobile bottom bar, and 960px max content width. Bypassed on public
  * landing, auth, and legal routes.
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -263,7 +268,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         aria-label="Mobile navigation"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface-raised pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        <div className="grid grid-cols-3 px-2">
+        <div className="grid grid-cols-4 px-1">
           {NAV_ITEMS.map((item) => {
             const isActive = item.matchPaths.includes(pathname);
             return (

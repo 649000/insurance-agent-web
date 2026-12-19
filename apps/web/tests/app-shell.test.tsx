@@ -69,6 +69,7 @@ describe('AppShell', () => {
     expect(mobileNav).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'Ask' })).toHaveLength(2);
     expect(screen.getAllByRole('link', { name: 'Policies' })).toHaveLength(2);
+    expect(screen.getAllByRole('link', { name: 'Family' })).toHaveLength(2);
     expect(screen.getAllByRole('link', { name: 'Settings' })).toHaveLength(2);
   });
 });

@@ -10,6 +10,15 @@ export const PROFILE_RELATIONSHIPS = [
 
 export type ProfileRelationship = (typeof PROFILE_RELATIONSHIPS)[number];
 
+export const DEPENDENT_RELATIONSHIPS = [
+  'SPOUSE',
+  'CHILD',
+  'PARENT',
+  'DEPENDENT',
+] as const;
+
+export type DependentRelationship = (typeof DEPENDENT_RELATIONSHIPS)[number];
+
 export const UNIT_SYSTEMS = ['METRIC', 'IMPERIAL'] as const;
 
 export type UnitSystem = (typeof UNIT_SYSTEMS)[number];
@@ -76,3 +85,19 @@ export const CreateChildProfileSchema = ProfileSchema.omit({
 });
 
 export type CreateChildProfileInput = z.infer<typeof CreateChildProfileSchema>;
+
+/**
+ * Privacy-minimal schema for creating or editing family member profiles.
+ * Omits legal full name, gender, smoking status, and any NRIC/FIN fields.
+ */
+export const FamilyMemberInputSchema = z.object({
+  nickname: z.string().trim().min(1, 'Nickname is required').max(50),
+  relationship: z.enum(DEPENDENT_RELATIONSHIPS),
+  dateOfBirth: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Birthday must be in YYYY-MM-DD format')
+    .optional()
+    .nullable(),
+});
+
+export type FamilyMemberInput = z.infer<typeof FamilyMemberInputSchema>;

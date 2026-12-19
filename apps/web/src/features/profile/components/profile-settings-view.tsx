@@ -218,7 +218,14 @@ export function ProfileSettingsView() {
         </div>
         <p className="text-sm text-muted-foreground">
           Manage your account profile, preferences, and how you sign in. To
-          manage spouse or children profiles, use Family.
+          manage spouse or children profiles, go to{' '}
+          <Link
+            href="/family"
+            className="font-medium text-primary underline underline-offset-4 hover:text-primary-hover"
+          >
+            Family
+          </Link>
+          .
         </p>
       </div>
 
