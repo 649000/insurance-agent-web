@@ -40,22 +40,28 @@ test.describe('Landing Page & Dashboard Smoke', () => {
     expect(hasHorizontalScroll).toBe(false);
   });
 
-  test('renders portfolio dashboard with primary headings and currency', async ({
+  test('renders OpenDesign dashboard with Ask block, summary strip, and Expiry Watch', async ({
     page,
   }) => {
     await page.goto('/dashboard');
 
     await expect(
       page.getByRole('heading', {
-        name: 'Family Insurance Portfolio',
+        name: 'Ask About Your Coverage',
         level: 1,
       }),
     ).toBeVisible();
-    await expect(page.getByText('Alice Tan')).toBeVisible();
-    await expect(page.getByText('Lucas Tan')).toBeVisible();
-
-    await expect(page.getByText('S$ 1,500,000')).toBeVisible();
-    await expect(page.getByText('S$ 3,770 / yr')).toBeVisible();
+    const profileGroup = page.getByRole('group', { name: 'Asking About' });
+    await expect(profileGroup).toBeVisible();
+    await expect(
+      profileGroup.getByRole('button', { name: /All/ }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await expect(
+      page.getByRole('heading', { name: 'Expiry Watch' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: /All Policies/ }),
+    ).toBeVisible();
   });
 
   test('dashboard enforces mobile-first responsive constraints without horizontal scrolling', async ({
@@ -73,15 +79,23 @@ test.describe('Landing Page & Dashboard Smoke', () => {
     expect(hasHorizontalScroll).toBe(false);
   });
 
-  test('verifies interactive touch targets exist for primary dashboard actions', async ({
+  test('dashboard suggested question shows verdict, exclusions, and opens policy detail dialog', async ({
     page,
   }) => {
     await page.goto('/dashboard');
 
-    const addPolicyBtn = page.getByRole('button', { name: 'Add Policy' });
-    await expect(addPolicyBtn).toBeVisible();
+    await page
+      .getByRole('button', { name: 'Am I covered for dental?' })
+      .click();
+    await expect(page.getByText('Not Covered')).toBeVisible();
 
-    const addChildProfile = page.getByText('+ Add Child Profile');
-    await expect(addChildProfile).toBeVisible();
+    await page
+      .getByRole('button', { name: /AIA Guaranteed Protect Plus III/ })
+      .first()
+      .click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(
+      page.getByText(/Pre-existing conditions not declared at application/),
+    ).toBeVisible();
   });
 });

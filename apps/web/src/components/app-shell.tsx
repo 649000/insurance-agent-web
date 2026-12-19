@@ -2,42 +2,40 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { FileText, MessageSquareText, Settings, Users } from 'lucide-react';
-import { AuthHeaderControls } from '@/features/auth/components/auth-header-controls';
+import { usePathname, useRouter } from 'next/navigation';
+import {
+  ChevronDown,
+  LogIn,
+  LogOut,
+  Settings,
+  Shield,
+  User,
+} from 'lucide-react';
+import { ThemeToggle } from '@/components/theme-toggle';
+import { useAuth } from '@/features/auth/hooks/auth-context';
 import { cn } from '@/lib/utils';
 
 interface NavItem {
   label: string;
   href: string;
-  icon: React.ComponentType<{ className?: string }>;
   matchPaths: string[];
 }
 
 const NAV_ITEMS: NavItem[] = [
   {
     label: 'Ask',
-    href: '/dashboard#ask',
-    icon: MessageSquareText,
+    href: '/dashboard',
     matchPaths: ['/dashboard'],
   },
   {
     label: 'Policies',
     href: '/dashboard#policies',
-    icon: FileText,
-    matchPaths: [],
-  },
-  {
-    label: 'Family',
-    href: '/dashboard#family',
-    icon: Users,
     matchPaths: [],
   },
   {
     label: 'Settings',
     href: '/settings',
-    icon: Settings,
-    matchPaths: ['/settings'],
+    matchPaths: ['/settings', '/settings/security'],
   },
 ];
 
@@ -57,93 +55,226 @@ function normalizePathname(pathname: string): string {
   return pathname;
 }
 
+function getInitials(label: string): string {
+  const parts = label.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0].charAt(0)}${parts[parts.length - 1].charAt(0)}`.toUpperCase();
+}
+
 /**
- * Responsive application shell with desktop left sidebar, mobile bottom tab bar,
- * and 960px max content width. Bypassed on public landing, auth, and legal routes.
+ * Responsive OpenDesign application shell with sticky topbar (brand lockup,
+ * horizontal underline navigation, theme toggle, and account menu), fixed
+ * 3-tab mobile bottom bar, and 960px max content width. Bypassed on public
+ * landing, auth, and legal routes.
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = normalizePathname(usePathname());
+  const router = useRouter();
+  const { user, loading, signOut } = useAuth();
+  const [signingOut, setSigningOut] = React.useState(false);
+  const detailsRef = React.useRef<HTMLDetailsElement>(null);
 
   if (PUBLIC_ROUTES.has(pathname)) {
     return <>{children}</>;
   }
 
+  const displayName = user?.displayName?.trim() || user?.email || '';
+  const initials = displayName ? getInitials(displayName.split('@')[0] ?? '') : '';
+
+  const closeMenu = () => {
+    if (detailsRef.current) {
+      detailsRef.current.removeAttribute('open');
+    }
+  };
+
+  const handleSignOut = async () => {
+    closeMenu();
+    setSigningOut(true);
+    try {
+      await signOut();
+      router.push('/login');
+    } finally {
+      setSigningOut(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-surface text-text">
-      <header className="sticky top-0 z-40 w-full border-b border-border bg-surface-raised">
-        <div className="mx-auto flex min-h-14 max-w-[1200px] flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
-          <div className="flex items-center gap-2">
-            <Link
-              href="/"
-              className="text-lg font-semibold tracking-tight text-text hover:text-primary"
-            >
-              Artificial Insurance Agent
-            </Link>
-            <span className="rounded-sm border border-primary/30 bg-primary-subtle px-2 py-0.5 text-xs font-semibold text-text">
-              SG
-            </span>
-          </div>
-          <nav
-            aria-label="Account controls"
-            className="flex flex-wrap items-center gap-3 text-sm font-semibold"
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-lg focus:bg-primary focus:px-4 focus:text-sm focus:font-semibold focus:text-on-primary"
+      >
+        Skip to content
+      </a>
+
+      <header className="sticky top-0 z-40 w-full border-b border-border bg-surface">
+        <div className="mx-auto flex min-h-16 max-w-[960px] items-center gap-2 px-4 py-2 sm:gap-5 sm:px-6">
+          <Link
+            href="/dashboard"
+            aria-label="Artificial Insurance Agent — home"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-sm text-text no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            <span className="hidden sm:inline text-xs font-semibold text-text-muted">
-              PDPA Compliant (No NRIC)
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logos/agent-icon-light.svg"
+              alt=""
+              width={32}
+              height={32}
+              className="block h-8 w-8 shrink-0 dark:hidden"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logos/agent-icon-dark.svg"
+              alt=""
+              width={32}
+              height={32}
+              className="hidden h-8 w-8 shrink-0 dark:block"
+            />
+            <span className="flex flex-col gap-0.5 text-sm font-semibold leading-[1.15] tracking-tight text-text max-[359px]:hidden">
+              Artificial
+              <span className="text-sm font-semibold leading-[1.2] tracking-normal text-text-muted">
+                Insurance Agent
+              </span>
             </span>
-            <AuthHeaderControls />
+          </Link>
+
+          <nav
+            aria-label="Primary navigation"
+            className="ml-1 hidden items-center gap-0.5 lg:flex"
+          >
+            {NAV_ITEMS.map((item) => {
+              const isActive = item.matchPaths.includes(pathname);
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={cn(
+                    'inline-flex min-h-11 items-center border-b-2 px-3 py-2.5 text-sm font-semibold leading-tight transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+                    isActive
+                      ? 'border-primary text-primary'
+                      : 'border-transparent text-text hover:border-border-strong hover:text-primary',
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
+
+          <div className="ml-auto flex items-center gap-1">
+            <ThemeToggle />
+
+            {loading ? (
+              <div
+                className="h-9 w-9 animate-pulse rounded-full bg-primary-subtle"
+                aria-hidden="true"
+              />
+            ) : user ? (
+              <details ref={detailsRef} className="relative">
+                <summary
+                  aria-label={`Account menu for ${displayName || 'your account'}`}
+                  className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-1.5 py-1 text-text transition-colors duration-150 hover:bg-primary-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border-strong bg-primary-subtle text-xs font-semibold text-text"
+                  >
+                    {initials || <User className="h-3.5 w-3.5" />}
+                  </span>
+                  <span className="hidden max-w-[150px] truncate text-sm font-semibold sm:inline">
+                    {displayName}
+                  </span>
+                  <ChevronDown
+                    className="hidden h-3.5 w-3.5 text-text-muted sm:inline"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <div
+                  role="menu"
+                  aria-label="Account menu"
+                  className="absolute right-0 top-[calc(100%+4px)] z-50 flex min-w-[208px] flex-col gap-0.5 rounded-lg border border-border bg-surface-raised p-1.5 shadow-lg"
+                >
+                  <Link
+                    href="/settings"
+                    role="menuitem"
+                    onClick={closeMenu}
+                    className="flex min-h-11 items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-semibold text-text transition-colors hover:bg-primary-subtle"
+                  >
+                    <Settings
+                      className="h-4 w-4 text-text-muted"
+                      aria-hidden="true"
+                    />
+                    <span>Settings</span>
+                  </Link>
+                  <Link
+                    href="/settings/security"
+                    role="menuitem"
+                    onClick={closeMenu}
+                    className="flex min-h-11 items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-semibold text-text transition-colors hover:bg-primary-subtle"
+                  >
+                    <Shield
+                      className="h-4 w-4 text-text-muted"
+                      aria-hidden="true"
+                    />
+                    <span>Security</span>
+                  </Link>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleSignOut}
+                    disabled={signingOut}
+                    className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm font-semibold text-text transition-colors hover:bg-primary-subtle disabled:cursor-not-allowed disabled:opacity-70"
+                  >
+                    <LogOut
+                      className="h-4 w-4 text-text-muted"
+                      aria-hidden="true"
+                    />
+                    <span>{signingOut ? 'Signing out...' : 'Sign Out'}</span>
+                  </button>
+                </div>
+              </details>
+            ) : (
+              <Link
+                href="/login"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-border-strong bg-surface-raised px-3.5 py-2 text-sm font-semibold text-text no-underline transition-colors duration-150 hover:border-primary hover:bg-primary-subtle hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Sign In</span>
+              </Link>
+            )}
+          </div>
         </div>
       </header>
 
-      <div className="mx-auto flex max-w-[1200px] gap-6 px-4 py-6 sm:px-6 pb-24 lg:pb-10">
-        <aside
-          aria-label="Primary navigation"
-          className="hidden lg:flex w-52 shrink-0 flex-col gap-1"
-        >
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const isActive = item.matchPaths.includes(pathname);
-            return (
-              <Link
-                key={item.label}
-                href={item.href}
-                className={cn(
-                  'flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold transition-colors duration-150',
-                  isActive
-                    ? 'bg-primary-subtle text-text'
-                    : 'text-text-muted hover:bg-surface-raised hover:text-text',
-                )}
-              >
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </aside>
-
-        <main className="min-w-0 flex-1 max-w-[960px]">{children}</main>
-      </div>
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-[960px] px-4 pb-24 pt-4 sm:px-6 lg:pb-14 lg:pt-7"
+      >
+        {children}
+      </main>
 
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface-raised lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface-raised pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        <div className="grid grid-cols-4">
+        <div className="grid grid-cols-3 px-2">
           {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
             const isActive = item.matchPaths.includes(pathname);
             return (
               <Link
                 key={item.label}
                 href={item.href}
+                aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'flex min-h-14 flex-col items-center justify-center gap-1 px-2 py-1.5 text-xs font-semibold transition-colors duration-150',
+                  'relative flex min-h-14 items-center justify-center px-2 text-sm font-semibold tracking-wide transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary',
                   isActive
-                    ? 'bg-primary-subtle text-primary'
+                    ? 'text-primary before:absolute before:left-1/2 before:top-0 before:h-0.5 before:w-7 before:-translate-x-1/2 before:bg-primary'
                     : 'text-text-muted hover:text-text',
                 )}
               >
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{item.label}</span>
               </Link>
             );

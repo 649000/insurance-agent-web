@@ -42,16 +42,15 @@ describe('AppShell', () => {
     );
 
     expect(screen.getByText('Page content')).toBeInTheDocument();
-    expect(screen.queryByText(/PDPA Compliant/i)).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('complementary', { name: 'Primary navigation' }),
+      screen.queryByRole('navigation', { name: 'Primary navigation' }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole('navigation', { name: 'Mobile navigation' }),
     ).not.toBeInTheDocument();
   });
 
-  it('renders authenticated shell chrome on /dashboard/', () => {
+  it('renders OpenDesign topbar and 3-tab mobile navigation on /dashboard/', () => {
     mockPathname = '/dashboard/';
     render(
       <AppShell>
@@ -60,11 +59,16 @@ describe('AppShell', () => {
     );
 
     expect(screen.getByText('Dashboard content')).toBeInTheDocument();
-    expect(
-      screen.getByRole('complementary', { name: 'Primary navigation' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('navigation', { name: 'Mobile navigation' }),
-    ).toBeInTheDocument();
+    const topNav = screen.getByRole('navigation', {
+      name: 'Primary navigation',
+    });
+    expect(topNav).toBeInTheDocument();
+    const mobileNav = screen.getByRole('navigation', {
+      name: 'Mobile navigation',
+    });
+    expect(mobileNav).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Ask' })).toHaveLength(2);
+    expect(screen.getAllByRole('link', { name: 'Policies' })).toHaveLength(2);
+    expect(screen.getAllByRole('link', { name: 'Settings' })).toHaveLength(2);
   });
 });

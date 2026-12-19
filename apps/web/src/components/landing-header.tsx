@@ -2,7 +2,8 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { ArrowRight, Moon, Sun } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { useAuth } from '@/features/auth/hooks/auth-context';
 
 const NAV_LINKS = [
@@ -18,47 +19,6 @@ const NAV_LINKS = [
  */
 export function LandingHeader() {
   const { user, loading } = useAuth();
-  const [isDark, setIsDark] = React.useState(false);
-
-  React.useEffect(() => {
-    let savedTheme: string | null = null;
-    try {
-      savedTheme = localStorage.getItem('aia.theme');
-    } catch {
-      savedTheme = null;
-    }
-    const prefersDark =
-      typeof window !== 'undefined' &&
-      Boolean(window.matchMedia?.('(prefers-color-scheme: dark)').matches);
-    const nextDark =
-      savedTheme === 'dark'
-        ? true
-        : savedTheme === 'light'
-          ? false
-          : prefersDark;
-
-    document.documentElement.classList.toggle('dark', nextDark);
-    document.documentElement.setAttribute(
-      'data-theme',
-      nextDark ? 'dark' : 'light',
-    );
-    setIsDark(nextDark);
-  }, []);
-
-  const handleToggleTheme = () => {
-    const nextDark = !isDark;
-    document.documentElement.classList.toggle('dark', nextDark);
-    document.documentElement.setAttribute(
-      'data-theme',
-      nextDark ? 'dark' : 'light',
-    );
-    try {
-      localStorage.setItem('aia.theme', nextDark ? 'dark' : 'light');
-    } catch {
-      // Ignore storage errors in restricted environments
-    }
-    setIsDark(nextDark);
-  };
 
   return (
     <header className="border-b border-border bg-surface">
@@ -108,19 +68,7 @@ export function LandingHeader() {
         </nav>
 
         <div className="ml-auto flex items-center gap-1 lg:ml-0">
-          <button
-            type="button"
-            onClick={handleToggleTheme}
-            aria-pressed={isDark}
-            aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-transparent text-text transition-colors duration-150 hover:bg-primary-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            {isDark ? (
-              <Sun className="h-5 w-5" aria-hidden="true" />
-            ) : (
-              <Moon className="h-5 w-5" aria-hidden="true" />
-            )}
-          </button>
+          <ThemeToggle />
 
           {loading ? (
             <div
