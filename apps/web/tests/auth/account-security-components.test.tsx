@@ -207,7 +207,7 @@ describe('Account Security UI Components', () => {
 
     expect(await screen.findByText('JBSWY3DPEHPK3PXP')).toBeInTheDocument();
     expect(
-      screen.getByAltText('Authenticator app QR code'),
+      await screen.findByAltText('Authenticator app QR code'),
     ).toBeInTheDocument();
 
     fireEvent.change(
