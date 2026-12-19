@@ -67,6 +67,25 @@ resource "aws_cloudfront_response_headers_policy" "security" {
   }
 }
 
+resource "aws_cloudfront_function" "rewrite_trailing_slash" {
+  name    = "${var.name_prefix}-rewrite-index"
+  runtime = "cloudfront-js-2.0"
+  comment = "Rewrite directory and extensionless paths to index.html for Next.js static export"
+  publish = true
+  code    = <<-EOF
+    function handler(event) {
+      var request = event.request;
+      var uri = request.uri;
+      if (uri.endsWith('/')) {
+        request.uri += 'index.html';
+      } else if (!uri.includes('.')) {
+        request.uri += '/index.html';
+      }
+      return request;
+    }
+  EOF
+}
+
 resource "aws_cloudfront_distribution" "hosting" {
   enabled             = true
   is_ipv6_enabled     = true
@@ -87,6 +106,11 @@ resource "aws_cloudfront_distribution" "hosting" {
     compress                   = true
     cache_policy_id            = "658327ea-f89d-4fab-a63d-7e88639e58f6" # Managed-CachingOptimized
     response_headers_policy_id = aws_cloudfront_response_headers_policy.security.id
+
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.rewrite_trailing_slash.arn
+    }
   }
 
   custom_error_response {

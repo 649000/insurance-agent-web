@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+// Avoid Zod v4 Function("") JIT probe so strict CSP (no 'unsafe-eval') is preserved.
+z.config({ jitless: true });
+
 export const MIN_PASSWORD_LENGTH = 8;
 
 export const emailSchema = z

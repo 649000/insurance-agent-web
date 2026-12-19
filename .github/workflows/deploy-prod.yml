@@ -112,5 +112,6 @@ jobs:
 
       - name: Sync Static Export to S3 & Invalidate CloudFront
         run: |
-          aws s3 sync apps/web/out "s3://${{ steps.tf.outputs.hosting_bucket }}" --delete
+          aws s3 sync apps/web/out/_next/static "s3://${{ steps.tf.outputs.hosting_bucket }}/_next/static" --cache-control "public, max-age=31536000, immutable"
+          aws s3 sync apps/web/out "s3://${{ steps.tf.outputs.hosting_bucket }}" --exclude "_next/static/*" --cache-control "public, max-age=0, must-revalidate" --delete
           aws cloudfront create-invalidation --distribution-id "${{ steps.tf.outputs.cloudfront_distribution_id }}" --paths "/*"
