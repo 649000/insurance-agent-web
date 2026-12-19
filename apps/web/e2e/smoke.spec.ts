@@ -21,7 +21,7 @@ test.describe('Landing Page & Dashboard Smoke', () => {
       page.getByRole('link', { name: 'Read Your Policies' }).first(),
     ).toBeVisible();
     await expect(
-      page.getByRole('link', { name: 'Open the App' }),
+      page.getByRole('link', { name: 'Sign In' }),
     ).toBeVisible();
   });
 

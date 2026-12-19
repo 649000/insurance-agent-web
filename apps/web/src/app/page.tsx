@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import {
   AlertTriangle,
   ArrowRight,
@@ -8,6 +7,10 @@ import {
   HelpCircle,
   XCircle,
 } from 'lucide-react';
+import {
+  LandingPrimaryCta,
+  LandingSignInLink,
+} from '@/components/landing-cta-link';
 import { LandingHeader } from '@/components/landing-header';
 import { Badge } from '@/components/ui/badge';
 
@@ -23,15 +26,15 @@ const HERO_VERDICTS = [
     status: 'covered' as const,
     label: 'Covered',
     topic: 'Hospitalisation',
-    copy: 'A planned hospital stay for surgery is covered, subject to the plan’s limits and waiting periods.',
-    cite: 'HarbourShield Hospital Plan · Section 3.1 · p. 8',
+    copy: 'A stay in a public hospital Class B2 or C ward is covered, subject to claim limits, deductible, and co-insurance.',
+    cite: 'MediShield Life · Illustrative example',
   },
   {
     status: 'not-covered' as const,
     label: 'Not Covered',
     topic: 'Routine dental surgery',
-    copy: 'Routine extractions and adult orthodontics are excluded unless an accident caused them.',
-    cite: 'HarbourShield Hospital Plan · Section 4.2 · p. 12',
+    copy: 'Cosmetic procedures and routine dental work are excluded unless medically necessary due to injury or disease.',
+    cite: 'MediShield Life · Illustrative example',
   },
   {
     status: 'unclear' as const,
@@ -153,6 +156,16 @@ const FAQ_ITEMS = [
       'No. Artificial Insurance Agent is a policy digest, not a claims service. It does not manage claims, contact insurers for you, or promise an outcome.',
   },
   {
+    question: 'Which Policy Types Are Supported?',
+    answer:
+      'We are rolling out in phases. First: Singapore’s national and standardised schemes — Dependants’ Protection Scheme (DPS), CareShield Life & Supplements, and MediShield Life, Integrated Shield Plans (IP) & Riders. Next: Term Life, Critical Illness, and Whole Life. Personal Accident, Savings & Endowment, and Investment-Linked Policies (ILP) are planned later.',
+  },
+  {
+    question: 'How Do You Protect My Data Under PDPA?',
+    answer:
+      'We follow Singapore’s PDPA principles: we only use your policies to summarise your coverage and answer your questions — never for sales or marketing. We never ask for or store full NRIC or FIN numbers (any detected pattern is masked or discarded), keep your documents encrypted and isolated to your account, and let you delete everything at any time.',
+  },
+  {
     question: 'What Happens to My Documents?',
     answer:
       'Your policy documents are stored privately under your account with strict access controls. You can delete your documents and extracted details at any time.',
@@ -202,22 +215,14 @@ export default function LandingPage() {
                   plainly what you’re covered for.
                 </p>
                 <p className="max-w-[48ch] text-base leading-[1.6] text-text-muted">
-                  Artificial Insurance Agent reads across every policy you hold.
+                  Artificial Insurance Agent reads across every policy your
+                  family holds — yours, your children’s, and your parents’.
                   Every answer leads with the verdict, shows the exclusion, and
                   cites the clause it came from.
                 </p>
 
                 <div className="mt-1 flex flex-wrap items-center gap-x-[22px] gap-y-2 max-[479px]:w-full">
-                  <Link
-                    href="/signup"
-                    className="group inline-flex min-h-12 items-center justify-center gap-2.5 rounded-lg border border-primary bg-primary px-[18px] py-3 text-base font-semibold leading-tight text-on-primary no-underline transition-colors duration-150 hover:border-primary-hover hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary max-[479px]:w-full"
-                  >
-                    <span>Read Your Policies</span>
-                    <ArrowRight
-                      className="h-[18px] w-[18px] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </Link>
+                  <LandingPrimaryCta className="min-h-12 border-primary bg-primary text-on-primary hover:border-primary-hover hover:bg-primary-hover focus-visible:outline-primary" />
                   <a
                     href="#sample"
                     className="group inline-flex min-h-11 items-center gap-2 text-base font-semibold text-primary underline decoration-1 underline-offset-4 transition-colors duration-150 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
@@ -373,8 +378,9 @@ export default function LandingPage() {
                 </div>
 
                 <p className="max-w-[50ch] text-base leading-[1.55] text-[#16212B]">
-                  A planned hospital stay for surgery is covered, subject to the
-                  plan’s limits, deductible, co-insurance, and waiting periods.
+                  A stay in a public hospital Class B2 or C ward for surgery is
+                  covered, subject to MediShield Life’s claim limits,
+                  deductible, and co-insurance.
                 </p>
 
                 <div className="flex items-center gap-2.5 rounded-lg border border-[#8A949E] bg-[#FAFAF7] px-3 py-2.5 text-sm leading-[1.4] text-[#16212B]">
@@ -383,10 +389,8 @@ export default function LandingPage() {
                     aria-hidden="true"
                   />
                   <span>
-                    <strong className="font-semibold">
-                      HarbourShield Hospital Plan
-                    </strong>{' '}
-                    · Section 3.1 · Page 8
+                    <strong className="font-semibold">MediShield Life</strong> ·
+                    Illustrative example
                   </span>
                 </div>
 
@@ -400,13 +404,15 @@ export default function LandingPage() {
                   />
                   <p>
                     <strong className="font-semibold">Also Not Covered:</strong>{' '}
-                    routine dental surgery, cosmetic treatment, and pre-existing
-                    conditions during the waiting period.
+                    cosmetic treatment, routine dental work, and private or
+                    Class A/B1 ward upgrades (which require an Integrated Shield
+                    Plan).
                   </p>
                 </div>
 
                 <p className="text-sm leading-[1.5] text-[#4A5560]">
-                  Based on your policy wording. The cited clause is the source
+                  Illustrative example based on general scheme terms. In your
+                  account, the cited clause from your own policy is the source
                   of truth.
                 </p>
               </article>
@@ -501,9 +507,9 @@ export default function LandingPage() {
                 Paperwork In, Plain English Out
               </h2>
               <p className="max-w-[46ch] text-base leading-[1.55] text-text-muted">
-                Built for two moments: a quick check when something changes, and
-                a calm review when the year turns. No forms to decode. No jargon
-                to look up.
+                Built for individuals and families: a quick check when something
+                changes, and a calm review when the year turns. Manage your own
+                policies alongside your children’s and parents’ in one place.
               </p>
             </div>
 
@@ -687,22 +693,8 @@ export default function LandingPage() {
             </div>
 
             <div className="flex flex-col items-start gap-2.5 max-[479px]:w-full">
-              <Link
-                href="/signup"
-                className="group inline-flex min-h-[50px] items-center justify-center gap-2.5 rounded-lg border border-[#FFFFFF] bg-[#FFFFFF] px-[18px] py-3 text-base font-semibold leading-tight text-[#16212B] no-underline transition-colors duration-150 hover:border-[#E3F1F2] hover:bg-[#E3F1F2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5CC2CB] max-[479px]:w-full"
-              >
-                <span>Read Your Policies</span>
-                <ArrowRight
-                  className="h-[18px] w-[18px] shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
-              </Link>
-              <Link
-                href="/login"
-                className="inline-flex min-h-11 items-center text-sm font-semibold text-[#F2F5F7] underline decoration-1 underline-offset-4 transition-colors duration-150 hover:text-[#5CC2CB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5CC2CB]"
-              >
-                Already Have an Account? Sign In
-              </Link>
+              <LandingPrimaryCta className="min-h-[50px] border-[#FFFFFF] bg-[#FFFFFF] text-[#16212B] hover:border-[#E3F1F2] hover:bg-[#E3F1F2] focus-visible:outline-[#5CC2CB]" />
+              <LandingSignInLink />
               <p className="text-sm leading-[1.5] text-[#A9B4BE]">
                 Free to Use · Your Documents Stay Private
               </p>

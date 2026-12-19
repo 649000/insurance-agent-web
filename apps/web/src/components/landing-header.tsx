@@ -3,6 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { ArrowRight, Moon, Sun } from 'lucide-react';
+import { useAuth } from '@/features/auth/hooks/auth-context';
 
 const NAV_LINKS = [
   { href: '#sample', label: 'Sample Answer' },
@@ -13,9 +14,10 @@ const NAV_LINKS = [
 
 /**
  * Public landing page header with brand identity, section navigation,
- * persistent light/dark theme toggle, and Sign In / Open the App actions.
+ * persistent light/dark theme toggle, and auth-aware Sign In / Open the App action.
  */
 export function LandingHeader() {
+  const { user, loading } = useAuth();
   const [isDark, setIsDark] = React.useState(false);
 
   React.useEffect(() => {
@@ -120,24 +122,31 @@ export function LandingHeader() {
             )}
           </button>
 
-          <Link
-            href="/login"
-            className="hidden min-h-11 items-center justify-center whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-primary no-underline transition-colors duration-150 hover:bg-primary-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary min-[560px]:inline-flex min-[560px]:mr-1.5"
-          >
-            Sign In
-          </Link>
-
-          <Link
-            href="/dashboard"
-            aria-label="Open the App"
-            className="group inline-flex min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-border-strong bg-surface-raised px-3.5 py-2 text-sm font-semibold text-text no-underline transition-colors duration-150 hover:border-primary hover:bg-primary-subtle hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary max-[389px]:min-w-11 max-[389px]:px-2.5"
-          >
-            <span className="max-[389px]:hidden">Open the App</span>
-            <ArrowRight
-              className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
+          {loading ? (
+            <div
+              className="h-11 w-[84px] shrink-0 animate-pulse rounded-lg bg-primary-subtle"
               aria-hidden="true"
             />
-          </Link>
+          ) : user ? (
+            <Link
+              href="/dashboard"
+              aria-label="Open the App"
+              className="group inline-flex min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-border-strong bg-surface-raised px-3.5 py-2 text-sm font-semibold text-text no-underline transition-colors duration-150 hover:border-primary hover:bg-primary-subtle hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary max-[389px]:min-w-11 max-[389px]:px-2.5"
+            >
+              <span className="max-[389px]:hidden">Open the App</span>
+              <ArrowRight
+                className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+          ) : (
+            <Link
+              href="/login"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-border-strong bg-surface-raised px-3.5 py-2 text-sm font-semibold text-text no-underline transition-colors duration-150 hover:border-primary hover:bg-primary-subtle hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              Sign In
+            </Link>
+          )}
         </div>
       </div>
     </header>

@@ -12,7 +12,15 @@ The application SHALL render the public landing page at `/` following the OpenDe
 - **AND** displays the dark Sample Answer band (`#sample`), What It Reads (`#reads`), How It Works (`#how`), Nothing to Sell (`#independent`), Privacy (`#privacy`), FAQ (`#questions`), Closing CTA, and public footer.
 
 ### Requirement: Public Header & Theme Toggle
-The landing page SHALL render a sticky/top public header with brand identity, section anchor links, a light/dark theme toggle, a "Sign In" link to `/login`, and an "Open the App" link to `/dashboard`.
+The landing page SHALL render a top public header with brand identity, section anchor links, a light/dark theme toggle, and an auth-aware action: "Sign In" linking to `/login` when signed out, or "Open the App" linking to `/dashboard` when signed in.
+
+#### Scenario: Signed-out visitor views header
+- **WHEN** an unauthenticated user views `/`
+- **THEN** the header displays "Sign In" linking to `/login` and does not display "Open the App".
+
+#### Scenario: Signed-in user views header
+- **WHEN** an authenticated user views `/`
+- **THEN** the header displays "Open the App" linking to `/dashboard`.
 
 #### Scenario: Visitor toggles colour theme
 - **WHEN** the user clicks the theme toggle button in the landing page header
